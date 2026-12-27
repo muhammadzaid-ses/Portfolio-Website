@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {storage, app} from './local.mjs'
+const env=storage()
+const call=(path,data,admin=false)=>app.fetch(new Request('https://portfolio.test'+path,{method:data?'POST':'GET',headers:{'content-type':'application/json',...(admin?{'oai-authenticated-user-email':'i253088@isb.nu.edu.pk'}:{})},body:data?JSON.stringify(data):undefined}),env)
+const ask=async q=>(await call('/api/ask',{q})).json()
+assert.equal((await call('/api/edit')).status,403)
+assert.equal((await call('/api/publish',{})).status,403)
+assert.deepEqual(Buffer.from(await (await call('/cv')).arrayBuffer()),fs.readFileSync('src/cv.pdf'))
+let {state,revision}=await (await call('/api/edit',null,true)).json()
+assert.equal(state.projects.length,11)
+for(let p of state.projects)assert.equal((await call('/projects/'+p.slug)).status,200)
+for(let [q,t] of [['Show me your CV','CV'],['Which project uses React and SQLite?','Warden'],['Zaid ne FSc kahan se ki?','91%'],['How does UrbanEase forecast sales?','70%'],['What projects have you built?','Gaming Hub'],['Where did Zaid intern?','no employment'],['Which project demonstrates OOP in Python?','Library'],['Where do you study?','FAST'],['what are your skills','Dart'],['matric marks','94%']]){
+let r=await ask(q);console.log(q,r.text.slice(0,40));assert.ok(r.text.includes(t))}
+state.projects.push({slug:'sample',title:'ExampleKit',stack:'Python',summary:'New',body:'ExampleKit sample only'})
+assert.equal((await call('/api/draft',{state,revision},true)).status,200)
+assert.equal((await call('/projects/sample')).status,404)
+assert.equal((await call('/preview?page=/projects/sample',null,true)).status,200)
+assert.equal((await call('/api/publish',{state,revision},true)).status,409)
+assert.equal((await call('/api/publish',{state,revision:1},true)).status,200)
+assert.equal((await ask('ExampleKit')).slug,'sample')
+state.projects.at(-1).archived=true
+let upload=async body=>app.fetch(new Request('https://portfolio.test/api/upload',{method:'POST',headers:{'content-type':'application/pdf','oai-authenticated-user-email':'i253088@isb.nu.edu.pk'},body}),env)
+assert.equal((await upload('bad')).status,400)
+state.cv=(await (await upload(fs.readFileSync('src/cv.pdf'))).json()).key
+assert.equal((await call('/api/publish',{state,revision:2},true)).status,200)
+assert.equal((await call('/projects/sample')).status,404)
+assert.notEqual((await ask('ExampleKit')).slug,'sample')
+assert.equal((await call('/cv')).status,200)
+console.log('Publication checks passed')
+const leetcode='https://leetcode.com/u/MZaId1506/'
+assert.equal((await ask('Show me your LeetCode')).url,leetcode)
+assert.equal((await ask('What’s your strongest DSA project?')).slug,'vault-heist')
+assert.equal((await ask('What about simple C++ projects?')).url,'/projects?group=cpp')
+assert.equal((await ask('Tell me about Urban Ease')).slug,'urbanease')
+const site=await (await call('/')).text()
+assert.equal(site.split(leetcode).length-1,3)
+assert.ok(site.includes('fetchpriority="high" src="/art/vault-heist.webp"'))
+assert.ok(site.includes('data-src="/art/urbanease.webp"'))
+assert.ok((await (await call('/projects/vault-heist')).text()).includes('https://github.com/muhammadzaid-ses/Vault_Heist_Game-using-Trees-'))
+for(const slug of ['vault-heist','urbanease','hostel']){
+ const r=await call('/art/'+slug+'.webp')
+ assert.equal(r.headers.get('content-type'),'image/webp')
+ assert.ok((await r.arrayBuffer()).byteLength<230000)
+}
+const old=structuredClone(state)
+delete old.leetcode
+old.projects=old.projects.filter(p=>p.slug!=='vault-heist')
+old.bio='Edited biography'
+await env.DB.prepare("UPDATE state SET data=? WHERE id='site'").bind(JSON.stringify({live:old,draft:old,revision:3})).run()
+const migrated=(await (await call('/api/edit',null,true)).json()).state
+assert.equal(migrated.bio,old.bio)
+assert.equal(migrated.projects[0].slug,'vault-heist')
+assert.equal(migrated.leetcode,leetcode)
+assert.equal((await call('/api/publish',{state:migrated,revision:3},true)).status,200)
+assert.equal((await (await call('/api/edit',null,true)).json()).state.projects.filter(p=>p.slug==='vault-heist').length,1)
+console.log('Showcase, Digital Twin, profiles and editor migration passed')
+
+const query=async(q,context)=>{const r=await call('/api/ask',{q,context});assert.equal(r.status,200,q);return r.json()}
+const questions=[
+ ['What is he good at?', 'Vault Heist'], ['What is Zaid doing currently?', 'FAST-NUCES'],
+ ['What is his main project?', 'Vault Heist'],['Where did he do his schooling?', '94%'],
+ ['Tell me about his projects and skills','Dart'], ['What should I know about him?', 'Muhammad Zaid'],
+ ['Why is Vault Heist his best project?', 'rotation'], ['Can he do app development?', 'Flutter'],
+ ['Zaid ka sb se acha project konsa hai?', 'Vault Heist'],['What are his life goals?', 'career plan'],
+ ['What are his technical strengths?', 'Vault Heist'],['How many games did he make?', '4 game projects'],
+ ['Who are you?','Muhammad Zaid'],['Zaid kaun hai?','Main Muhammad Zaid'],['Where are you from?','Hasilpur'],
+ ['What is your degree?','Software Engineering'],['When will Zaid graduate?','2029'],['Which semester?','December 2026'],
+ ['Zaid ne matric kahan se ki?','94%'],['Matric and FSc results','91%'],['What percentage at university?','don’t have'],
+ ['Tell me about his scholarship','Honhaar'],['What coursework have you taken?','Discrete Mathematics'],
+ ['What languages do you speak?','Urdu'],['What programming languages do you know?','C++'],
+ ['Are you available for freelance work?','availability'],['Does he have experience with C++?','Vault Heist'],
+ ['Why should I hire Zaid?','Hostel Warden'],['What is your strongest DSA project?','Vault Heist'],
+ ['Who is your best friend?','public'],['What is your CGPA?','don’t have'],['How many LeetCode problems have you solved?','live count'],
+ ['How can I contact you?','i253088@isb.nu.edu.pk'],['How many projects have you built?','11 projects'],
+ ['What did Zaid build with React?','Hostel Warden'],['Compare Gaming Hub and Vault Heist','Gaming Hub'],
+ ['What games are in Gaming Hub?','Tic-Tac-Toe'],['What does ALRS do?','truth tables'],
+ ['What does a sales forecast look like in UrbanEase?','125,000'],['What did you build in Python?','Expense Tracker'],
+ ['Who is the president of France?','not sure'],['Tell me about your internships','no employment'],
+ ['What projects did he make with React Native?','haven’t published'],['Tell me about Vault Heist and when will you graduate?','2029'],
+ ['What are your skils?','Dart'],['Where did you study and what is your strongest DSA project?','Vault Heist']
+]
+for(const [q,want] of questions){
+ const r=await query(q)
+ assert.ok(r.text.includes(want),q+' got '+r.text)
+}
+let turn=await query('Tell me about Gaming Hub')
+turn=await query('Which games does it include?',turn.context)
+assert.match(turn.text,/Ping Pong/)
+turn=await query('What did you use to build it?',turn.context)
+assert.match(turn.text,/SFML/)
+turn=await query('Give me its repo',turn.context)
+assert.match(turn.text,/haven’t listed/)
+turn=await query('What about Vault Heist?',turn.context)
+turn=await query('Show its repository',turn.context)
+assert.ok(turn.url.includes('Vault_Heist_Game-using-Trees-'))
+turn=await query('Compare it with Gaming Hub',turn.context)
+assert.ok(turn.links.length===2)
+assert.equal((await query('CV and LinkedIn')).links.length,2)
+for(const p of migrated.projects.filter(p=>!p.archived)){
+ const cover='/art/cover-'+p.slug+'.webp'
+ assert.ok((await (await call('/projects')).text()).includes(cover))
+ assert.ok((await (await call('/projects/'+p.slug)).text()).includes(cover))
+ assert.equal((await call(cover)).headers.get('content-type'),'image/webp')
+}
+migrated.faq.push({title:'Which editor do you like?',body:'My editor is VS Code.'})
+migrated.projects.find(p=>p.slug==='gaming').archived=true
+assert.equal((await call('/api/draft',{state:migrated,revision:4},true)).status,200)
+assert.notEqual((await query('Which editor do you like?')).text,'My editor is VS Code.')
+assert.equal((await call('/api/publish',{state:migrated,revision:5},true)).status,200)
+assert.equal((await query('Which editor do you like?')).text,'My editor is VS Code.')
+assert.ok(!(await query('How does it work?',{ids:['gaming']})).text.includes('Snake'))
+console.log('Passed '+questions.length+' profile prompts, context, source links, FAQ, privacy and all 11 covers')
+

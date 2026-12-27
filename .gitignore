@@ -1,0 +1,9 @@
+node_modules/
+worker/index.js
+dist/
+site.tar.gz
+.local.db*
+.env
+.env.*
+.dev.vars*
+.DS_Store

@@ -1,0 +1,14 @@
+{
+  "name": "zaid-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "dev": "node scripts/local.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
