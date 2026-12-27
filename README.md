@@ -1,3 +1,5 @@
+![Muhammad Zaid project banner](docs/project-banner.svg)
+
 # Portfolio-Website
 
 Muhammad Zaid’s software engineering portfolio includes 11 illustrated projects, a downloadable CV and Zaid’s Digital Twin. Vault Heist, UrbanEase and Hostel Warden have interactive previews on the home page.
@@ -55,3 +57,7 @@ The test suite uses a temporary in-memory database. The build assembles the site
 - The hosted editor requires an authenticated owner identity supplied by a trusted hosting layer. Never forward a visitor-supplied identity header to the worker. Configure the hosting project separately. Repository pushes do not publish local database edits.
 
 [GitHub](https://github.com/muhammadzaid-ses) · [LinkedIn](https://www.linkedin.com/in/muhammad-zaid-8396353a8) · [LeetCode](https://leetcode.com/u/MZaId1506/)
+
+
+---
+[More projects](https://github.com/muhammadzaid-ses) · [LinkedIn](https://www.linkedin.com/in/muhammad-zaid-8396353a8)
