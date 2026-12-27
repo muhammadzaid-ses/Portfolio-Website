@@ -61,3 +61,13 @@ The test suite uses a temporary in-memory database. The build assembles the site
 
 ---
 [More projects](https://github.com/muhammadzaid-ses) · [LinkedIn](https://www.linkedin.com/in/muhammad-zaid-8396353a8)
+
+## About the developer
+
+**Muhammad Zaid** — Software Engineering student at FAST-NUCES Islamabad and UI/UX designer. I build interactive C++ games, Python applications and responsive web experiences, with an emphasis on algorithms, clean interfaces and practical problem solving.
+
+- [Personal email](mailto:mzaidoofficial60@gmail.com)
+- [University email](mailto:i253088@isb.nu.edu.pk)
+- [LinkedIn](https://www.linkedin.com/in/muhammad-zaid-8396353a8)
+- [LeetCode](https://leetcode.com/u/MZaId1506/)
+
