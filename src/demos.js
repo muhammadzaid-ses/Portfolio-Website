@@ -20,10 +20,11 @@ tabs.forEach((tab,i)=>{
   activate(t);t.focus()
  }
 })
+let copyTimer
 if($('#copy'))$('#copy').onclick=async()=>{
- try{await navigator.clipboard.writeText($('.email a').textContent);$('#copied').textContent='Copied'}
- catch{const range=document.createRange();range.selectNodeContents($('.email a'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);$('#copied').textContent='Email selected'}
- setTimeout(()=>$('#copied').textContent='',1900)
+ try{await navigator.clipboard.writeText($('.email a').textContent);$('#copied').textContent='Copied';$('.letter').classList.add('sent')}
+ catch{$('.letter').classList.remove('sent');const range=document.createRange();range.selectNodeContents($('.email a'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);$('#copied').textContent='Email selected'}
+ clearTimeout(copyTimer);copyTimer=setTimeout(()=>{$('#copied').textContent='';$('.letter').classList.remove('sent')},1900)
 }
 if($('.find')){
  const buttons=all('.filters button'), search=$('.find input')

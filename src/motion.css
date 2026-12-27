@@ -1,0 +1,190 @@
+/* Follow the Dot. All text and actions render independently of motion. */
+:root{--violet:#b088ff;--glint:#7aead9;--faint:color-mix(in srgb,var(--accent) 28%,var(--line))}
+html[data-theme=light]{--violet:#7542d7;--glint:#00766c}
+main{position:relative;isolation:isolate}
+.reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#origin{position:relative;font-style:normal;color:transparent;background:var(--bg);letter-spacing:-.04em}
+#origin:after,.follow i,.askDot,#spark,.treeNote i{display:inline-block;border-radius:50%;width:9px;height:9px;background:var(--violet);box-shadow:0 0 14px #ab6aff88}
+#origin:after{content:"";position:absolute;width:.155em;height:.155em;bottom:.197em;left:.05em}
+#threadLine,#spark{position:absolute;top:0;left:0;pointer-events:none;overflow:visible;z-index:2}
+#threadLine{width:100%;height:100%;fill:none;stroke:var(--violet);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#threadLine .trail{opacity:.54}
+#spark{z-index:3;box-shadow:0 0 0 5px #af75ff26,0 0 14px 4px #a164ff99;background:var(--violet);border:1.5px solid white;will-change:transform}
+.hero{padding-bottom:clamp(26px,3vw,50px)}
+.follow{display:inline-flex;align-items:center;gap:10px;color:var(--muted);margin-top:13px;min-height:44px;font-size:.88rem}
+.follow i{height:7px;width:7px}.follow svg{width:16px;transform:rotate(90deg);color:var(--accent)}
+.rotation{display:flex;align-items:center;gap:clamp(16px,4vw,62px);padding:16px 5% 16px 3%;border:1px solid var(--faint);border-radius:26px;position:relative;background:radial-gradient(ellipse 38% 150% at 16% 60%,#8955fb24,transparent),var(--card)}
+.treeArt{position:relative;width:30%;max-width:310px;flex:none}
+.treeArt:before{content:"";position:absolute;inset:0 -12%;background:radial-gradient(var(--faint) 1px,transparent 1.2px) 0 0/15px 15px;mask-image:radial-gradient(ellipse,#000 15%,transparent 73%)}
+#roomTree{width:100%;display:block;position:relative;overflow:visible;pointer-events:none;z-index:3}
+.wire,.hotWire{fill:none;stroke:var(--faint);stroke-width:2;stroke-linecap:round}
+.hotWire{stroke:var(--violet)}.roomNode circle{fill:var(--card);stroke:var(--faint);stroke-width:1.6}
+.roomNode circle+circle{stroke:var(--accent);fill:var(--shade)}
+.roomNode text{fill:var(--fg);text-anchor:middle;font-weight:700;font-size:15px}
+.roomNode:nth-of-type(2) circle+circle,.roomNode.active circle+circle{fill:var(--accent);stroke:var(--accent)}
+.roomNode:nth-of-type(2) text,.roomNode.active text{fill:var(--bg)}
+#roomTree.moving .roomNode:not(.active) circle+circle{fill:var(--shade)}
+#roomTree.moving .roomNode:not(.active) text{fill:var(--fg)}
+.treeNote{flex:1;min-width:0}.treeNote small{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--accent);font-weight:700}
+.treeNote i{width:4px;height:4px}
+.treeNote h2{font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.16;max-width:21ch;margin:10px 0 12px;min-height:2.32em;text-wrap:balance}
+.treeNote p{font-variant-numeric:tabular-nums;font-size:.94rem;line-height:1.4;letter-spacing:.055em;color:var(--glint);margin:0}
+.treeActions{display:grid;gap:5px;justify-items:center;flex:none}
+.treeActions a,.row>a,nav a,footer a,header .logo,.social a{display:flex;align-items:center;min-height:44px}
+.treeActions a{font-size:.88rem;gap:8px;color:var(--accent)}
+.treeActions button svg{width:17px}
+#projects{padding-top:clamp(48px,5vw,78px)}
+nav a.active:after{bottom:0}
+button,.button,.tools button{min-height:44px}
+button:has(>svg:only-child),.tools button,.social a{min-width:44px}
+.actions .social{gap:1px}.actions .social a{justify-content:center}
+.card img.cover,.detail img.cover{aspect-ratio:758/502;max-height:none;object-fit:cover}
+.cardcopy{padding-top:15px}.card h3{margin-top:6px;text-wrap:balance;overflow-wrap:anywhere}
+.card .category{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
+.category small{line-height:1.35}
+.forecastNote{font-size:.795rem;color:var(--muted);line-height:1.6;padding-left:10px;border-left:2px solid var(--violet);margin:-5px 0 18px}
+.forecastNote b{color:var(--fg);font-weight:500}
+.gesture{width:68px;max-width:27%;height:38px;fill:none;stroke-width:1.8;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round;pointer-events:none;overflow:visible}
+.gesture text{fill:var(--accent);stroke:none;text-anchor:middle;font-size:10px;font-weight:700}
+.g-vault-heist text{font-size:8px}.g-vault-heist circle,.g-vault-heist rect{fill:var(--card)}
+.g-vault-heist .trace{stroke-dasharray:6 40;stroke-dashoffset:-8}
+.g-vault-heist .shackle{transform:translateY(-3px) rotate(12deg);transform-origin:45px 17px}
+.gesture .ink{stroke:var(--accent);opacity:.56}
+.gesture .trace,.gesture .snake,.gesture .sonar{stroke:var(--glint)}
+.gesture .lit,.gesture .curtain,.gesture .bookmark,.gesture .fold{fill:var(--accent);stroke:none}
+.gesture .roomFill{fill:var(--hover);stroke:var(--glint)}
+.gesture .snake{stroke-width:3}
+.gesture .sonar{opacity:.6}
+.gesture .pop,.gesture .snowball,.gesture .sonar,.gesture .fold,.gesture .curtain{transform-box:fill-box;transform-origin:center}
+.gesture .fold{transform-origin:top left}
+@media(prefers-reduced-motion:no-preference){
+ .play .trace,.letter.draw .flap{animation:traceIn .57s ease-out both}
+ .play .shackle{animation:openLock .38s .35s ease-out both}
+ .play .pop,.play .delay{animation-delay:.33s}
+ .play .pop{animation:pop .34s .34s ease-out both}
+ .play .roomFill{animation:lightUp .6s both}
+ .play .snake{animation:slither .9s ease-in-out both}
+ .play .ball{animation:rally .9s linear both}
+ .play .bookmark{animation:mark .58s ease-out both}
+ .play .curtain{animation:part .58s ease-out both}
+ .play .leftPane{transform-origin:left}.play .rightPane{transform-origin:right}
+ .play .snowball{animation:roll .78s ease-out both}
+ .play .sonar{animation:ping .76s ease-out both}
+ .play .fold{animation:crease .5s ease-in-out both}
+ #context.play .askDot{animation:land .5s ease-out both}
+ .play.g-vault-heist .trace{animation:vaultPath .49s linear both}
+ .play.g-reasoning .trace{animation:signal .55s linear both}
+}
+@keyframes traceIn{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes openLock{from{transform:translateY(2px)}}
+@keyframes vaultPath{from{stroke-dashoffset:7}to{stroke-dashoffset:-40}}
+@keyframes signal{from{stroke-dasharray:10 80;stroke-dashoffset:10}to{stroke-dasharray:10 80;stroke-dashoffset:-66}}
+@keyframes pop{0%{transform:scale(.1)}70%{transform:scale(1.4)}}
+@keyframes lightUp{0%{fill:transparent}55%{fill:var(--glint)}}
+@keyframes slither{0%{transform:translateX(-5px);stroke-dasharray:1 50}25%{transform:translateX(4px);stroke-dasharray:32 50}60%{transform:translateX(0);stroke-dasharray:32 50}}
+@keyframes rally{0%,25%{transform:translate(-36px,.5px)}45%{transform:translate(-29px,-6px)}64%{transform:translate(-20px,7px)}86%{transform:translate(-10px,-3px)}100%{transform:translate(0,0)}}
+@keyframes mark{from{transform:translateY(-12px);opacity:0}}
+@keyframes part{from{transform:scaleX(2.3)}}
+@keyframes roll{from{transform:translateX(-35px) rotate(-360deg)}}
+@keyframes ping{from{transform:scale(.07);opacity:1}to{transform:scale(1.15);opacity:.1}}
+@keyframes crease{from{transform:scale(.05)}}
+@keyframes land{from{transform:translate(-12px,-10px)}65%{transform:translate(2px,1px)}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-group(*){animation-duration:260ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+ ::view-transition-old(root){animation:none;opacity:0}
+ ::view-transition-new(root){animation:none}
+ ::view-transition-group(root){animation:none}
+}
+.education .stop{display:block;position:absolute;top:16px;left:-6px;width:11px;height:11px;border-radius:100%;background:var(--card);border:2px solid var(--accent);z-index:3}
+.education article:before{display:none}.education .reached .stop{background:var(--accent);box-shadow:0 0 0 6px var(--hover)}
+.education article{padding-left:28px}.education article span:first-of-type{color:var(--accent);font-size:.92rem}
+.education article span:nth-of-type(2){font-size:1.12rem;font-weight:700;color:var(--fg);margin:3px 0}
+.skillBody{min-width:0;flex:1}.skillBody>p{font-size:1rem;margin:-10px 0 20px}
+#skills .chips span,#skills .chips button{padding:9px 13px;font-size:.94rem;font-weight:400;min-height:44px;display:inline-flex;align-items:center;border-radius:10px;background:var(--shade);color:var(--muted);border:1px solid transparent}
+#skills .chips button{color:var(--accent);background:var(--hover);border-color:var(--faint);gap:8px}
+#skills .chips button:hover{border-color:var(--accent)}
+#skills .chips button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
+#skills .chips svg{width:15px;height:15px;transform:rotate(45deg)}
+#proof{margin-top:16px;border-left:2px solid var(--violet);padding-left:18px}
+#proof b{font-size:.98rem}#proof button{color:var(--accent);text-decoration:underline}
+.proofList{display:grid;position:relative}.proofList a{min-height:44px;display:flex;align-items:center;gap:13px;font-size:.95rem}
+.proofList a:before{content:'';width:15px;height:2px;background:var(--violet);margin-left:-18px;flex:none}
+.proofList a:after{content:'↗';color:var(--accent)}
+#skills{align-items:flex-start}.practice{margin-top:20px}
+.invite{display:flex;align-items:center;gap:20px;margin-bottom:22px}.invite h2{margin:0}
+.letter{width:76px;fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.letter rect{fill:var(--hover)}.letter .seal{fill:var(--violet);transform-box:fill-box;transform-origin:center}.letter .sealCheck{stroke:var(--bg);opacity:0;stroke-width:3}
+.letter.sent .seal{fill:var(--glint);stroke:none;transform:scale(1.9)}.letter.sent .sealCheck{opacity:1}
+#contact{padding-bottom:105px}
+#copied{font-size:.9rem;color:var(--glint)}
+#context{margin-top:12px}.askDot{margin-right:3px}
+@media(max-width:1100px){
+ .actions{gap:12px;flex-wrap:wrap}.rotation{gap:22px;padding:16px 3%}
+ .treeActions button{padding:12px 16px}
+ .cardcopy{padding-top:12px}
+}
+@media(max-width:940px){
+ .treeNote h2{font-size:1.35rem}
+ .treeArt{width:31%}.rotation{gap:15px}.treeActions button{font-size:.86rem;padding:10px}
+ .actions{gap:5px}.actions .social{gap:0}
+ .actions .primary{padding:12px}.switcher button{font-size:.81rem}
+}
+@media(max-width:780px){
+ .hero{padding-bottom:22px}.follow{margin:7px 0 -4px}
+ .showcase,html[data-theme=light] .showcase{margin-top:14px}
+ .actions{gap:12px}.actions .social{gap:0}
+ .actions .social a{min-width:44px;min-height:44px}
+ .tools{gap:1px}.tools .button{padding:7px 11px}
+ .practice{margin-top:0}#skills{grid-template-columns:minmax(0,1fr)}
+ .twinHead button,.twinHead a{min-height:44px;min-width:44px}
+ .rotation{display:grid;grid-template-columns:36% 1fr;gap:12px}
+ .treeArt{width:100%}.treeActions{grid-column:1/-1;display:flex;gap:20px;justify-content:center}
+ .treeActions button{padding:10px 14px}.treeNote h2{min-height:2.32em}
+ .split{gap:30px}.journey{padding-left:9px}
+ #contact{padding-bottom:60px}.invite{gap:14px}.letter{width:58px}
+ #projects .row a{padding-right:0}
+ .row a{font-size:.86rem}
+}
+@media(max-width:580px){
+ .rotation{padding:14px 12px 10px;gap:6px 8px;grid-template-columns:minmax(105px,39%) minmax(0,1fr);border-radius:20px}
+ .treeNote h2{font-size:clamp(1.03rem,4.4vw,1.3rem);min-height:3.48em;margin:6px 0;text-wrap:pretty}
+ .treeNote small{font-size:.69rem;gap:5px}.treeNote p{font-size:.8rem}
+ .treeActions{gap:15px;padding-top:8px;border-top:1px solid var(--line);justify-content:space-around}
+ .treeActions button,.treeActions a{font-size:.81rem}.treeActions button{padding:8px 11px}
+ .treeArt{width:113%;margin-left:-8%}.treeArt .roomNode text{font-size:22px}
+ #projects{padding-top:36px}
+ .actions{gap:4px 9px}.actions .primary{padding:12px;font-size:.88rem}
+ .switcher button{padding:8px 1px}
+ .hero h1{margin-bottom:17px}.tools button{min-width:44px}
+ .hero p{line-height:1.5}
+ #contact .social{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .practice{padding:22px}
+ #skills .chips button,#skills .chips span{font-size:.89rem;padding:8px 11px}
+ #skills .chips{gap:6px}
+ .twinHead{padding:8px;gap:1px}.twinHead>div{margin-left:2px}.twinHead b{font-size:.87rem}
+}
+@media(max-width:350px){.actions{justify-content:space-between}.actions .social{margin-left:-9px}.treeNote small{font-size:.6rem}.treeActions{gap:5px}.treeActions button{padding:8px}.tools .button{font-size:.74rem;padding:6px}}
+@media(prefers-reduced-motion:reduce){
+ #spark,#threadLine,.follow{display:none!important}.card:hover,.model:hover img,.social a:hover{transform:none}
+ *::before,*::after{transition:none!important;animation:none!important}
+ .education .stop{background:var(--accent)}
+}
+
+.paused,.paused *{animation-play-state:paused!important}
+
+/* Respect the system setting and give visitors a persistent local override. */
+.email a{min-height:44px;display:inline-flex;align-items:center}
+.preferences{display:flex;align-items:center;gap:16px}
+#quiet{font-size:.88rem;color:var(--muted);padding:8px 6px}
+#quiet:before{content:"";border:1px solid currentColor;width:13px;height:13px;border-radius:4px}
+#quiet[aria-pressed=true]:before{background:var(--accent);box-shadow:inset 0 0 0 3px var(--bg)}
+html[data-quiet],html[data-quiet] *,html[data-quiet] *:before,html[data-quiet] *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+html[data-quiet] :is(#threadLine,#spark,.follow){display:none!important}
+html[data-quiet] :is(.card:hover,.model:hover img,.social a:hover){transform:none}
+html[data-quiet] .stop{background:var(--accent)}
+.g-vault-heist .trace{stroke-dashoffset:-18}
+@media(max-width:600px){footer{flex-wrap:wrap;gap:6px}#quiet{padding-left:0}.preferences{gap:12px}#contact{padding-bottom:42px}}
+@media(hover:none){.card:hover,.social a:hover{transform:none}}
+@media(max-width:780px){header{backdrop-filter:none;background:var(--bg)}}
+

@@ -9,6 +9,7 @@ assert.equal((await call('/api/publish',{})).status,403)
 assert.deepEqual(Buffer.from(await (await call('/cv')).arrayBuffer()),fs.readFileSync('src/cv.pdf'))
 let {state,revision}=await (await call('/api/edit',null,true)).json()
 assert.equal(state.projects.length,11)
+const initialProjectsForStory=structuredClone(state.projects)
 for(let p of state.projects)assert.equal((await call('/projects/'+p.slug)).status,200)
 for(let [q,t] of [['Show me your CV','CV'],['Which project uses React and SQLite?','Warden'],['Zaid ne FSc kahan se ki?','91%'],['How does UrbanEase forecast sales?','70%'],['What projects have you built?','Gaming Hub'],['Where did Zaid intern?','no employment'],['Which project demonstrates OOP in Python?','Library'],['Where do you study?','FAST'],['what are your skills','Dart'],['matric marks','94%']]){
 let r=await ask(q);console.log(q,r.text.slice(0,40));assert.ok(r.text.includes(t))}
@@ -103,6 +104,33 @@ for(const p of migrated.projects.filter(p=>!p.archived)){
  assert.ok((await (await call('/projects/'+p.slug)).text()).includes(cover))
  assert.equal((await call(cover)).headers.get('content-type'),'image/webp')
 }
+// Follow the Dot renders from published data, including when the owner changes the gallery.
+const {gzipSync}=await import('node:zlib')
+const addedBytes=gzipSync(['story.js','trail.js','motion.css'].map(n=>fs.readFileSync('src/'+n,'utf8')).join('\n')).length
+assert.ok(addedBytes<30000)
+const catalog=await (await call('/projects')).text()
+const script=await (await call('/client.js')).text()
+const style=await (await call('/style.css')).text()
+assert.doesNotThrow(()=>new Function(script))
+assert.ok(style.includes('prefers-reduced-motion:reduce')&&style.includes('@view-transition'))
+assert.ok(script.includes("matchMedia('(prefers-reduced-motion: reduce)')"))
+assert.ok(site.includes('id="roomTree"')&&site.includes('id="quiet"')&&site.includes('class="letter"'))
+assert.ok(site.indexOf('Matriculation · 94%')<site.indexOf('FSc Pre-Engineering · 91%'))
+assert.ok(site.indexOf('FSc Pre-Engineering · 91%')<site.indexOf('BS Software Engineering'))
+const evidence=(page,name)=>{
+ const group=[...page.matchAll(/data-links="([^"]+)">([^<]+)</g)].find(m=>m[2]===name)
+ return group?JSON.parse(group[1].replaceAll('&quot;','"')).map(p=>p[0]):[]
+}
+assert.deepEqual(evidence(site,'Python'),['library','todo','expenses'])
+assert.deepEqual(evidence(site,'DSA'),['vault-heist'])
+assert.match(site,/<span>Flutter<\/span>/)
+assert.equal(catalog.match(/class="gesture /g).length,11)
+for(const p of initialProjectsForStory){
+ assert.ok(catalog.includes('class="gesture g-'+p.slug+'"'))
+ const page=await (await call('/projects/'+p.slug)).text()
+ assert.ok(page.includes('id="context" data-project="'+p.slug+'"'))
+}
+
 migrated.faq.push({title:'Which editor do you like?',body:'My editor is VS Code.'})
 migrated.projects.find(p=>p.slug==='gaming').archived=true
 assert.equal((await call('/api/draft',{state:migrated,revision:4},true)).status,200)
@@ -111,4 +139,15 @@ assert.equal((await call('/api/publish',{state:migrated,revision:5},true)).statu
 assert.equal((await query('Which editor do you like?')).text,'My editor is VS Code.')
 assert.ok(!(await query('How does it work?',{ids:['gaming']})).text.includes('Snake'))
 console.log('Passed '+questions.length+' profile prompts, context, source links, FAQ, privacy and all 11 covers')
+
+
+const revised=structuredClone(migrated)
+revised.projects.find(p=>p.slug==='vault-heist').archived=true
+revised.projects.push({title:'New tool',slug:'new-tool',stack:'Python',body:'Another tool.',summary:'Example',featured:true})
+assert.equal((await call('/api/publish',{state:revised,revision:6},true)).status,200)
+const updated=await (await call('/')).text()
+assert.ok(!updated.includes('id="roomTree"')&&!updated.includes('/projects/vault-heist'))
+assert.ok(updated.includes('href="#projects"')&&updated.includes('class="gesture g-new-tool"'))
+assert.deepEqual(evidence(updated,'Python'),['library','todo','expenses','new-tool'])
+console.log('Passed Follow the Dot checks. Added motion sources gzip to '+addedBytes+' bytes.')
 
