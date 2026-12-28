@@ -131,8 +131,7 @@ input[type=range]{padding:0;width:100%;accent-color:var(--accent)}
 #thread{max-height:45dvh;overflow:auto;min-height:120px}
 #thread p{padding:13px 15px;border-radius:15px;background:var(--wash);width:fit-content;margin:12px 0;font-size:15px}
 #thread p.me{background:var(--ink);color:var(--paper);margin-left:auto;max-width:91%;overflow-wrap:anywhere}
-.choices{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.choices>*,.suggestions button{display:inline-flex;align-items:center;min-height:44px;border-radius:16px;border:1px solid var(--line);padding:9px 12px;font-size:14px}
+.suggestions button{display:inline-flex;align-items:center;min-height:44px;border-radius:16px;border:1px solid var(--line);padding:9px 12px;font-size:14px}
 .refs>*{text-decoration:underline;border:0;padding:0 8px}
 #question{display:flex;gap:8px;margin-top:18px}
 #question input{flex:1}
@@ -196,7 +195,7 @@ h1 span{display:inline;margin-left:.24em;font-size:.66em;letter-spacing:-.04em}
 footer{gap:12px 20px;font-size:14px}
 footer .logo{width:100%}
 dialog{padding:23px}
-.choices>*,.suggestions button{font-size:13px}
+.suggestions button{font-size:13px}
 .x{right:8px;top:8px}}
 @media(max-width:470px){h1{font-size:clamp(43px,12.4vw,58px)}
 h1 span{display:block;margin:3px 0 0;font-size:.85em}
@@ -245,6 +244,7 @@ nav a.active:after{background:var(--accent)}
 .quiet:hover,.quiet:focus-visible,.underline:hover,.return:hover{color:var(--accent)}
 #pad{background:linear-gradient(135deg,#f8ead1,#fffcf7 55%,#f5e7ce);color:#19212e;box-shadow:0 2px #aca99a,0 4px #fcf8ed,0 6px #a09d90,0 8px #f9f6e9,2px 15px 0 -1px #634833,1px 21px 18px #0003,inset 0 0 0 1px #95876842;transition:transform .45s}
 #role{background:transparent}
+#role[data-long="true"]{font-size:calc(var(--wid)*.094)}
 #rings b{background:linear-gradient(90deg,#422f1d,#c08b49 24%,#fff6d5 43%,#d5a660 55%,#895123 79%,#452e14);box-shadow:2px 2px 3px #260f0155}
 .hero{min-height:min(calc(100svh - var(--height)),970px);isolation:isolate}
 .heroFoot{z-index:2}
@@ -477,4 +477,33 @@ html.still .portal.peek .volume,html.still .portal.peek .sweep{opacity:0}
  .credential p{font-size:15px;margin-bottom:8px}
  .credentialLinks{column-gap:18px}
  .credentialLinks a{font-size:14px}
+}
+
+/* Match the three door lights, with violet for mobile and interface design. */
+#skills::before{content:"";width:9px;height:9px;border-radius:50%;background:#3385b8;box-shadow:-7px 0 #c38427,7px 0 #289982;margin:0 15px 0 7px}
+.dark #skills::before{background:#78ceff;box-shadow:-7px 0 #ffc06a,7px 0 #68dfc0}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 5px}
+.choices .amber{--tone:#82420a;--tint:#ffbd5a}
+.choices .sky{--tone:#135885;--tint:#6cc8ff}
+.choices .mint{--tone:#006454;--tint:#64ecc7}
+.choices .iris{--tone:#654091;--tint:#c09aff}
+.choices>*{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;
+ border-radius:14px;min-height:44px;max-width:100%;font-weight:700;font-size:14px;
+ letter-spacing:-.02em;line-height:1.35;overflow-wrap:anywhere;text-align:left;
+ color:var(--tone);background:color-mix(in srgb,var(--tint) 21%,var(--surface));
+ border:1px solid color-mix(in srgb,var(--tone) 28%,transparent)
+}
+.dark .choices>*{--tone:color-mix(in srgb,var(--tint) 77%,white);background:color-mix(in srgb,var(--tint) 11%,var(--surface))}
+.choices svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.choices [aria-hidden=true]:last-child{font-size:13px}
+.choices :is(button,a):is(:hover,:focus-visible){
+ border-color:currentColor;opacity:1;background:color-mix(in srgb,var(--tint) 23%,var(--surface))
+}
+.choices :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#detailBody p:has(+ .choices){font-size:16px;color:var(--muted);margin-top:0}
+@media(max-width:550px){
+ .choices{gap:8px;margin-top:16px}
+ .choices>*{font-size:14px;gap:6px;padding:9px 10px}
+ .choices svg{width:15px;height:15px}
 }

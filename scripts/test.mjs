@@ -75,6 +75,26 @@ assert.doesNotMatch(home,/Follow the dot|href="\/story"|id="threadLine"|id="flig
 assert.ok(!home.includes('ExampleKit'))
 const profile=html=>JSON.parse(html.match(/id="profile">([^<]*)<\/script>/)[1])
 assert.equal(profile(home).projects.length,11)
+const {roles,projects:cards}=profile(home)
+assert.deepEqual(roles,['Software Engineer','C++ developer','problem solver','web developer','Flutter developer'])
+assert.match(home,/id="role"[^>]*data-long="true">Software Engineer<\/span>/)
+const panel=home.match(/<template id="skillPanel">([\s\S]*?)<\/template>/)[1]
+const matches=label=>cards.filter(p=>p.searchTags.includes(label.toLowerCase())).map(p=>p.slug)
+for(const [,label] of panel.matchAll(/data-skill="([^"]+)"/g))assert.ok(matches(label).length,label)
+for(const [label,slugs] of [
+ ['Data structures and algorithms',['vault-heist']],['Object-oriented programming',['gaming','library']],
+ ['Express.js',['hostel']],['JavaScript',['hostel']],['UI/UX design',['curtinova']],
+ ['Python',['library','todo','expenses']]
+]){
+ assert.ok(panel.includes('data-skill="'+label+'"'))
+ assert.deepEqual(matches(label),slugs)
+}
+assert.equal(panel.match(/href="\/art\/L3GDWX0KYX2Z.pdf"/g).length,2)
+for(const tone of ['amber','sky','mint','iris'])assert.ok(panel.includes('class="'+tone+'"'))
+const gamingDate=await ask('When did you build Gaming Hub?')
+assert.match(gamingDate.text,/2026/)
+assert.doesNotMatch(gamingDate.text,/CV lists/)
+console.log('Homepage roles, skill filters, certificate shortcuts and project dates passed')
 assert.deepEqual(profile(home).projects.filter(p=>p.category==='python').map(p=>p.slug),['library','todo','expenses'])
 assert.equal(profile(home).projects.find(p=>p.slug==='vault-heist').cover,'/art/cover-vault-heist.webp')
 assert.equal((await call('/home.css')).headers.get('content-type'),'text/css; charset=utf-8')
@@ -180,9 +200,12 @@ console.log('Passed '+questions.length+' profile prompts, context, source links,
 
 const revised=structuredClone(migrated)
 revised.projects.find(p=>p.slug==='vault-heist').archived=true
-revised.projects.push({title:'New tool',slug:'new-tool',stack:'Python',body:'Another tool.',summary:'Example',featured:true})
+revised.skills+=', Rust, A < B'
+revised.projects.push({title:'New tool',slug:'new-tool',stack:'Python, Rust',body:'Another tool.',summary:'Example',featured:true})
 assert.equal((await call('/api/publish',{state:revised,revision:6},true)).status,200)
 const newPage=await (await call('/')).text()
+assert.ok(newPage.includes('data-skill="Rust"')&&newPage.includes('A &lt; B'))
+assert.ok(!newPage.includes('data-skill="Data structures and algorithms"'))
 assert.ok(!newPage.includes('/projects/vault-heist')&&newPage.includes('/projects/new-tool'))
 assert.deepEqual(profile(newPage).projects.filter(p=>p.category==='python').map(p=>p.slug),['library','todo','expenses','new-tool'])
 const updated=await (await call('/projects')).text()

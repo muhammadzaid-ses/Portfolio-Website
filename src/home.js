@@ -2,7 +2,6 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const initial=JSON.parse($('#profile').textContent)
 const scenes=initial.scenes
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
-const tags=s=>s.split(',').map(t=>t.trim()).filter(Boolean)
 const covers=Object.fromEntries(initial.projects.map(p=>[p.slug,p.cover]))
 const root=document.documentElement, projects=initial.projects, demo=$('#demoBody'), sheet=$('#details')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -31,12 +30,16 @@ cord.onpointerup=cord.onpointercancel=e=>{
  pull=null
 }
 cord.onclick=e=>{if(e.detail===0||performance.now()-clickedAt>350)switchTheme()}
-const pad=$('#pad'),page=$('#role'),roles=['C++ developer','problem solver','web developer','Flutter developer']
+const pad=$('#pad'),page=$('#role'),roles=initial.roles
 let index=0,turning=false
 $('#rings').innerHTML='<b></b>'.repeat(11)
 function flip(){
  if(turning)return
- const update=()=>{index=(index+1)%roles.length;page.textContent=roles[index];page.style.fontSize=index===3?'calc(var(--wid)*.094)':''}
+ const update=()=>{
+  index=(index+1)%roles.length
+  page.textContent=roles[index]
+  page.dataset.long=roles[index].length>14
+ }
  if(still()){update();return}
  const old=page.cloneNode(true);old.removeAttribute('id');old.setAttribute('aria-hidden','true')
  old.style.cssText='position:absolute;inset:21% 2px 5%;display:flex;align-items:center;padding-left:4%;background:#fffdf6;color:#172220;font-weight:700;letter-spacing:-.066em;font-size:'+getComputedStyle(page).fontSize+';transform-origin:top;white-space:nowrap;z-index:2'
@@ -85,7 +88,7 @@ function cta(p){
 const projectCards=new Map()
 function paint(){
  const q=$('#find').value.toLowerCase().trim().replace(/cpp/g,'c++')
- const few=filter==='featured',list=projects.filter(p=>(few?p.featured:filter==='all'||group(p)===filter)&&(p.title+' '+p.stack+' '+p.summary).toLowerCase().includes(q))
+ const few=filter==='featured',list=projects.filter(p=>(few?p.featured:filter==='all'||group(p)===filter)&&(p.title+' '+p.searchTags.join(' ')+' '+p.summary).toLowerCase().includes(q))
  $('#workTitle').innerHTML=(few?'Selected work':filter==='all'?'All projects':roomsList.find(m=>m[0]===filter)[1])+'<span>.</span>'
  $('#seeAll').textContent=few?'All '+projects.length+' projects ↗':'Show featured ↑'
  $('#empty').hidden=!!list.length;$('#filters').hidden=few
@@ -118,7 +121,8 @@ function info(slug){
  if(!sheet.open)sheet.showModal()
 }
 $('#skills').onclick=()=>{
- $('#detailBody').innerHTML='<h3 id="detailName">Skills & tools</h3><p>Select a skill to see matching projects.</p><div class="choices">'+tags(initial.skills).map(k=>projects.some(p=>tags(p.stack).includes(k))?`<button data-skill="${esc(k)}">${esc(k)} ↗</button>`:`<span>${esc(k)}</span>`).join('')+'</div>';sheet.showModal()
+ $('#detailBody').replaceChildren($('#skillPanel').content.cloneNode(true))
+ sheet.showModal()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return

@@ -1,12 +1,56 @@
+// Keep the CV's long skill names searchable alongside the shorter stack tags.
+function searchTags(p){
+ const names=new Set(tags(p.stack).map(s=>s.toLowerCase()))
+ for(const [short,long] of [['dsa','data structures and algorithms'],['oop','object-oriented programming'],['express','express.js']]){
+  if(names.has(short))names.add(long)
+  if(names.has(long))names.add(short)
+ }
+ if(p.slug==='hostel'&&names.has('react')&&names.has('node.js'))names.add('javascript')
+ if(p.slug==='curtinova'&&/responsive/i.test(p.summary)){
+  names.add('responsive design')
+  names.add('ui/ux design')
+ }
+ return [...names]
+}
+
+function renderSkills(d,projects){
+ const groups=[
+  ['amber',['C++','Data structures and algorithms','SFML','Object-oriented programming','Discrete mathematics'],
+   'M12 8V12M5 16V12H19V16M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6z'],
+  ['sky',['JavaScript','HTML','CSS','React','Node.js','Express.js'],
+   'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2Z'],
+  ['mint',['Python','SQLite','Git'],
+   'M3 4H21V20H3ZM7 9L10 12L7 15M13 15H17'],
+  ['iris',['Dart','Flutter','UI/UX design','Responsive design'],
+   'M5 16L16 5L20 9L9 20L4 21ZM13 8L17 12M18 3L19 2L23 6L22 7']
+ ]
+ const styleByName=new Map(groups.flatMap(group=>group[1].map(name=>[name.toLowerCase(),group])))
+ const stacks=new Set(projects.flatMap(p=>p.searchTags))
+ const course=certificates.find(c=>c.issuer==='IBM'&&/Flutter and Dart/.test(c.title))
+ const chips=tags(d.skills).map(name=>{
+  const key=name.toLowerCase()
+  const [tone,,path]=styleByName.get(key)||groups[2]
+  const mark=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
+  const label=mark+'<span>'+esc(name)+'</span>'
+  const arrow='<span aria-hidden="true">↗</span>'
+  if(stacks.has(key))return `<button class="${tone}" data-skill="${esc(name)}">${label}${arrow}</button>`
+  const [url,description]=key==='git'?[d.github,'GitHub profile']:['dart','flutter'].includes(key)?[course?.pdf,'IBM certificate (PDF)']:[]
+  if(url)return `<a class="${tone}" href="${esc(url)}" target="_blank" rel="noopener" title="${description}">${label}<span class="sr"> — ${description}</span>${arrow}</a>`
+  return `<span class="${tone}">${label}</span>`
+ })
+ return `<template id="skillPanel"><h3 id="detailName">Skills &amp; tools</h3><p>Pick a skill to see where I’ve used it.</p><div class="choices">${chips.join('')}</div></template>`
+}
+
 // Server-rendered homepage. Only published fields required by the UI go to the browser.
 function renderHome(d,preview){
+ const roles=['Software Engineer','C++ developer','problem solver','web developer','Flutter developer']
  const first=d.name.trim().split(/\s+/).at(-1)||'Zaid'
  const projects=d.projects.filter(p=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)&&p.stack).map(p=>({
-  slug:p.slug,title:p.title,summary:p.summary||'',body:p.body,stack:p.stack,
+  slug:p.slug,title:p.title,summary:p.summary||'',body:p.body,stack:p.stack,searchTags:searchTags(p),
   url:p.url,featured:p.featured,category:category(p),cover:projectImage(p)||'/art/cover-twin.webp'
  }))
  const payload=JSON.stringify({
-  projects,skills:d.skills,email:d.email,chatIcon:icon('chat'),scenes:scenes.filter(s=>projects.some(p=>p.slug===s.slug)),preview
+  projects,roles,email:d.email,chatIcon:icon('chat'),scenes:scenes.filter(s=>projects.some(p=>p.slug===s.slug)),preview
  }).replaceAll('<','\\u003c')
  const featured=projects.filter(p=>p.featured)
  const cards=(featured.length?featured:projects.slice(0,3)).map(p=>
@@ -37,7 +81,7 @@ ${preview?'<a class="previewBack" href="/admin">Draft preview · Back to editor<
 <section class="hero wrap">
 <div class="intro">
 <h1>Hi, I’m <b id="signature">${esc(first)}<em>.</em></b><span>I’m a</span></h1>
-<button id="pad" aria-label="Flip to my next role" aria-describedby="role" title="Tap to turn the page"><span id="rings" aria-hidden="true"></span><span id="role" aria-live="polite" aria-atomic="true">C++ developer</span><i aria-hidden="true">↻</i></button>
+<button id="pad" aria-label="Flip to my next role" aria-describedby="role" title="Tap to turn the page"><span id="rings" aria-hidden="true"></span><span id="role" aria-live="polite" aria-atomic="true" data-long="${roles[0].length>14}">${esc(roles[0])}</span><i aria-hidden="true">↻</i></button>
 <div class="actions"><a class="btn" href="#doors">See my work <b>↓</b></a><button class="quiet" data-ask>${icon('chat')} Ask my Digital Twin</button></div>
 </div>
 <div class="portrait">
@@ -82,6 +126,7 @@ ${education}
 <h3 id="aboutTitle">${esc(d.name)}</h3><p class="bioRole">${esc(d.role)}<br>${esc(d.location)}</p><p>${esc(d.bio)}</p>
 <div class="bioLinks"><a href="#journey" class="underline">My journey ↓</a><a href="#certificates" class="underline">Certificates ↓</a></div></div></div></dialog>
 <div id="passage" role="dialog" aria-modal="true" aria-label="Opening projects" hidden><div id="flare" aria-hidden="true"></div><button id="skip">Skip animation →</button></div><div id="status" class="sr" role="status"></div>
+${renderSkills(d,projects)}
 <dialog id="details" aria-labelledby="detailName"><button class="x" aria-label="Close details">${icon('close')}</button><div id="detailBody"></div></dialog>
 <dialog id="demo" aria-labelledby="demoTitle"><button class="x" aria-label="Close demo">${icon('close')}</button><div id="demoBody"></div></dialog>
 <dialog id="chat" aria-labelledby="twinTitle"><button class="x" id="close" aria-label="Close conversation">${icon('close')}</button>

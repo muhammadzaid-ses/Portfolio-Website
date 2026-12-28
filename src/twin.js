@@ -10,7 +10,8 @@ const shortNames={
  snow:['snowbros','snow bros'],library:['library','book lending'],battleship:['battleships','battleship'],
  curtinova:['curtinova'],todo:['todo','to do','task manager'],expenses:['expense','expenses']
 }
-const cvYears={gaming:2026,snow:2026,hostel:2026,urbanease:2026,reasoning:2025,library:2025,curtinova:2025}
+// Project dates from the earlier CV also cover work outside the current shortlist.
+const projectYears={gaming:2026,snow:2026,hostel:2026,urbanease:2026,reasoning:2025,library:2025,curtinova:2025}
 function clean(s){
  return String(s||'').normalize('NFKC').toLowerCase().replace(/[’']/g,'')
  .replace(/c\s*\+\s*\+|\bc plus plus\b/g,' cpp ').replace(/\bf[\s.]*s[\s.]*c\b/g,'fsc')
@@ -163,14 +164,14 @@ function ask(d,input,context,part=false){
  }
  function single(p){
    const refs=[page(p),repo(p)]
-   const year=Object.hasOwn(cvYears,p.slug)&&p.title===initial.projects.find(x=>x.slug===p.slug)?.title?cvYears[p.slug]:null
+   const year=Object.hasOwn(projectYears,p.slug)&&p.title===initial.projects.find(x=>x.slug===p.slug)?.title?projectYears[p.slug]:null
    const choices=[says('What stack did it use?','Iska stack kya hai?'),...(p.url?[says('Show its repository','Iska GitHub link do')]:[]),says('What else have you built?','Aur kon se projects banaye hain?')]
    const say=(text,links=refs)=>answer(text,links,'project',[p],choices)
    if(source&&!/uses|built with|how does/.test(q)){
     if(!p.url)return say(says('I haven’t listed a public repository for '+p.title+'. You can read the project details here.',p.title+' ka public repository link meri profile par nahi hai.'),[page(p)])
     return say(says('Here’s the source code for '+p.title+'.',p.title+' ka source code yahan hai.'),[repo(p),page(p)])
    }
-   if(/\b(when|year|date|kab)\b/.test(q))return year?say(says('My CV lists '+p.title+' under '+year+'. '+p.summary,'Meri CV mein '+p.title+' ka saal '+year+' hai.'),[page(p),cv]):say(says('I haven’t published a year for '+p.title+'.',p.title+' ka saal meri profile par nahi hai.'))
+   if(/\b(when|year|date|kab)\b/.test(q))return year?say(says('I worked on '+p.title+' in '+year+'. '+p.summary,'Maine '+p.title+' par '+year+' mein kaam kiya tha.'),[page(p)]):say(says('I haven’t published a year for '+p.title+'.',p.title+' ka saal meri profile par nahi hai.'))
    if(/\b(team size|team members|how many people|how long|teammates|alone|solo|clients|downloads|users does|revenue|how much time|challenges faced|hardest part|hours|collaborators)\b/.test(q))return say(says('I haven’t shared that detail about '+p.title+'.',p.title+' ki yeh detail meri profile mein nahi hai.'),[page(p),contact])
    if(/\b(play|demo|try|run online|preview)\b/.test(q)){
      const scene=scenes.find(s=>s.slug===p.slug)
