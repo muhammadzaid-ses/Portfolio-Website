@@ -40,7 +40,7 @@ function vaultStory(){
  <path class="hotWire" d="M140 38 64 122"/>
  ${[[30,216,122],[20,140,38],[10,64,122]].map(([n,x,y])=>`<g class="roomNode" transform="translate(${x} ${y})"><circle r="25"/><circle r="20"/><text y="5">${n}</text></g>`).join('')}
  </svg></div>
- <div class="treeNote"><small>Vault Heist <i></i> AVL tree</small>
+ <div class="treeNote">
  <h2>One rotation. A shorter route to room 10.</h2>
  <p id="routeSteps">20 → 10</p>
  <span class="reader">A right rotation moves 20 above 30. Reaching room 10 now takes one step instead of two.</span></div>
@@ -95,4 +95,3 @@ const coverTransitions = '('+function(){
   addEventListener('pageswap',e=>pair(e,e.activation?.entry?.url))
   addEventListener('pagereveal',e=>pair(e,window.navigation?.activation?.from?.url))
 }.toString()+')()'
-

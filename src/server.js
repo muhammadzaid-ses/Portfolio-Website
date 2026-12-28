@@ -22,8 +22,8 @@ export default {async fetch(req,env){
  const out=(body,status=200,type='text/plain',extra={})=>new Response(body,{status,headers:{'content-type':type+'; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'",...extra}})
  const json=x=>out(JSON.stringify(x),200,'application/json')
  if(Object.hasOwn(files,path)){
-  let type=path.endsWith('.woff')?'font/woff':path.endsWith('.txt')?'text/plain':'image/webp'
-  return new Response(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)),{headers:{'content-type':type,'cache-control':'private, max-age=2592000, immutable'}})
+  let type=path.endsWith('.pdf')?'application/pdf':path.endsWith('.woff')?'font/woff':path.endsWith('.txt')?'text/plain':'image/webp'
+  return new Response(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)),{headers:{'content-type':type,'x-content-type-options':'nosniff','cache-control':'private, max-age=2592000, immutable'}})
  }
  if(path==='/favicon.ico')return out('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#08071a" rx="12"/><path d="M4 46 12 19 19 34 32 19 24 46m12-27h20L34 46h22" fill="none" stroke="#c3a0ff" stroke-width="5" stroke-linejoin="round"/></svg>',200,'image/svg+xml')
  if(path==='/home.css')return out(homeCss,200,'text/css')

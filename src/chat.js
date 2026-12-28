@@ -21,7 +21,7 @@ function show(){
   const top=add(thread,'div','','greeting')
   add(top,'h3','What would you like to know?')
   add(top,'p','Ask about my work, studies or skills in English or Roman Urdu.')
-  suggestions(top,['What’s your strongest DSA project?','What games are in Gaming Hub?','Which projects use Python?','Where do you study?','Show me your CV'])
+  suggestions(top,['What’s your strongest DSA project?','What games are in Gaming Hub?','Which projects use Python?','Where do you study?','Show me your certificates','Show me your CV'])
  }
  for(const m of messages){
   const row=add(thread,'div','',m.me?'questionRow':'answerRow')
@@ -31,6 +31,7 @@ function show(){
    for(const link of m.links){
     if(!/^(\/(?![\/\\])|https:\/\/|mailto:)/.test(link.url))continue
     const a=add(links,'a');a.href=link.url
+    if(modal&&link.url.startsWith('/#'))a.addEventListener('click',closeChat)
     if(link.url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
     if(/^\/(art|media)\//.test(link.img||'')){
      const img=add(a,'img');img.alt='';img.src=link.img;img.loading='lazy';img.width=32;img.height=24

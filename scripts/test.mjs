@@ -41,7 +41,29 @@ const homeCode=await (await call('/home.js')).text()
 assert.doesNotThrow(()=>new Function(homeCode))
 assert.match(home, /id="doorsTitle">Explore/)
 assert.match(home, /id="signature">.*Zaid/)
-assert.match(home, /id="grains"/)
+assert.doesNotMatch(home+homeCode,/class="kicker"|&nbsp; \/ &nbsp;|id="count"|zaid-photo\.webp/)
+assert.match(home,/id="certificates"/)
+assert.ok(home.includes('/art/zaid-headshot.webp'))
+assert.equal((await call('/art/zaid-photo.webp')).status,404)
+const certReply=await ask('Show me your certificates')
+assert.equal(certReply.url,'/#certificates')
+for(const [id,issuer,title] of [
+ ['RCZOYI2YHZS3','Google','Crash Course on Python'],
+ ['L3GDWX0KYX2Z','IBM','Flutter and Dart: Developing iOS, Android, and Mobile Apps']
+]){
+ const verify='https://coursera.org/verify/'+id
+ assert.ok(home.includes(title)&&home.includes(verify)&&home.includes('/art/'+id+'.pdf'))
+ assert.ok(certReply.text.includes(title)&&certReply.links.some(l=>l.url===verify))
+ const own=await ask('What certificate did you earn from '+issuer+'?')
+ assert.ok(own.text.includes(title)&&own.links.length===2&&own.links[1].url===verify)
+ for(const [ext,mime] of [['pdf','application/pdf'],['webp','image/webp']]){
+  const file=id+'.'+ext
+  const response=await call('/art/'+file)
+  assert.equal(response.headers.get('content-type'),mime)
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),fs.readFileSync('src/art/'+file))
+ }
+}
+console.log('Certificate links, original PDFs, preview images and course questions passed')
 assert.match(home, /aria-label="Change avatar pose"/)
 assert.ok(home.includes(leetcode)&&home.includes('href="/cv"'))
 assert.ok(home.includes('href="/story"'))
@@ -51,7 +73,7 @@ assert.equal(profile(home).projects.length,11)
 assert.deepEqual(profile(home).projects.filter(p=>p.category==='python').map(p=>p.slug),['library','todo','expenses'])
 assert.equal(profile(home).projects.find(p=>p.slug==='vault-heist').cover,'/art/cover-vault-heist.webp')
 assert.equal((await call('/home.css')).headers.get('content-type'),'text/css; charset=utf-8')
-for(const pose of ['zaid-portrait','zaid-stance','zaid-photo']){
+for(const pose of ['zaid-portrait','zaid-stance','zaid-headshot']){
  const image=await call('/art/'+pose+'.webp')
  assert.equal(image.headers.get('content-type'),'image/webp')
  assert.ok((await image.arrayBuffer()).byteLength<200000)
@@ -133,6 +155,14 @@ const catalog=await (await call('/projects')).text()
 const script=await (await call('/client.js')).text()
 const style=await (await call('/style.css')).text()
 assert.doesNotThrow(()=>new Function(script))
+for(const code of [homeCode,script]){
+ assert.ok(code.includes('caretPositionFromPoint')&&code.includes('pointermove')&&code.includes('CSS.highlights'))
+}
+for(const path of ['/','/story','/projects','/ask','/projects/vault-heist']){
+ const html=await (await call(path)).text()
+ assert.doesNotMatch(html,/class="kicker"|&nbsp; \/ &nbsp;/)
+ assert.ok(html.includes(path==='/'?'/home.js':'/client.js'))
+}
 assert.ok(style.includes('prefers-reduced-motion:reduce')&&style.includes('@view-transition'))
 assert.ok(script.includes("matchMedia('(prefers-reduced-motion: reduce)')"))
 assert.ok(site.includes('id="roomTree"')&&site.includes('id="quiet"')&&site.includes('class="letter"'))

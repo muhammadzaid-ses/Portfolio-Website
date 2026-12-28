@@ -8,9 +8,11 @@ Muhammad Zaid’s software engineering portfolio includes 11 illustrated project
 
 ## Explore the portfolio
 
-Move over Zaid’s name or swipe across it to scatter the letters. Hover over the lower half of the portrait or tap the circular arrow to switch poses. Open **Explore** and choose a door for C++ and DSA, web apps or Python. Projects and door counts come from the published profile. The footer has a reduced-motion setting, and the previous Follow the Dot tour is available at `/story`.
+Move over any text in the portfolio to scatter the letters, or tap text on a touchscreen. Editable fields and reduced-motion mode keep the text still. Hover over the lower half of the portrait or tap the circular arrow to switch poses. Open **Explore** and choose a door for C++ and DSA, web apps or Python. Projects and door counts come from the published profile. The footer has a reduced-motion setting, and the previous Follow the Dot tour is available at `/story`.
 
-The homepage template is in `src/home-template.js`. The browser loads `home.js`, `doors.js` and `signature.js` with the shared demos and Digital Twin chat. Run the tests after updating editor integrations.
+The certificates section reads from `src/certificates.js`. Each entry uses its Coursera verification ID as the filename for the original PDF and the WebP preview in src/art. The same entries supply the Digital Twin’s answers.
+
+The homepage template is in `src/home-template.js`. The browser loads `home.js`, `doors.js` and `signature.js` with the shared particles.js effect, demos and Digital Twin chat. Run the tests after updating editor integrations.
 
 ## Run locally
 

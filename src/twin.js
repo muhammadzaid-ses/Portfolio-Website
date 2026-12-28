@@ -105,11 +105,19 @@ function ask(d,input,context,part=false){
    return {...last,text:[...new Set(answers.map(a=>a.text))].join('\n\n'),links:[...refs.values()].slice(0,5)}
   }
  }
+ if(/\b(certifications?|certificates?|certified|credentials?|coursera|certs?|crash course on python)\b/.test(q)||
+    /\b(google|ibm|python|flutter|dart)\b/.test(q)&&(/\bcourses?\b/.test(q)||prev.topic==='certificates'&&q.split(' ').length<6)){
+  const python=/\b(python|google)\b/.test(q),mobile=/\b(ibm|flutter|dart|ios|android)\b/.test(q)
+  const courses=certificates.filter(c=>python===mobile||c.issuer===(python?'Google':'IBM'))
+  const text=courses.map(c=>says('I completed '+c.issuer+'’s “'+c.title+'” on Coursera on '+c.issued+'.',
+   'Maine '+c.issuer+' ka “'+c.title+'” course Coursera par '+c.issued+' ko mukammal kiya.')).join('\n')
+  return answer(text,[{url:'/#certificates',label:'View certificates'},...courses.map(c=>({url:c.verify,label:'Verify '+c.issuer+' certificate'}))],'certificates')
+ }
  const socialRefs=[[/\b(cv|resume)\b/,cv],[/\bgithub\b/,{url:d.github,label:'GitHub'}],[/\b(linkedin|linked in)\b/,{url:d.linkedin,label:'LinkedIn'}],[/\bleet ?code\b/,{url:d.leetcode,label:'LeetCode'}],[/\b(email|e mail|contact)\b/,{url:'mailto:'+d.email,label:'Email Zaid'}]]
  const allLinks=/\b(socials|social (media|profiles|links)|all (your |his )?links)\b/.test(q)
  const wanted=socialRefs.filter(([re,link])=>link.url&&(re.test(q)||allLinks&&link!==cv)).map(pair=>pair[1])
  if(wanted.length>1)return answer(says('Here are my public links.','Yeh mere public links hain.')+(wanted.some(r=>r.url.startsWith('mailto:'))?' '+d.email:''),wanted,'contact')
- if(/\b(age|birthday|born|dob|birth|married|address|religion|salary|gpa|cgpa|roll number|height|relationship|old are|old is|umar|umr|net worth|favorite|favourite|favourite color|hobbies|hobby|grades in|nationality|ranked|certifications?|certificates?)\b/.test(q))return unknown()
+ if(/\b(age|birthday|born|dob|birth|married|address|religion|salary|gpa|cgpa|roll number|height|relationship|old are|old is|umar|umr|net worth|favorite|favourite|favourite color|hobbies|hobby|grades in|nationality|ranked)\b/.test(q))return unknown()
  if(/\b(leet ?code|mzaid1506|coding profile|practice coding|solve problems online)\b/.test(q)){
   if(!d.leetcode)return unknown()
   const name=d.leetcode.split('/').filter(Boolean).pop()
@@ -347,4 +355,3 @@ function ask(d,input,context,part=false){
  if(/(zaid|his |does he|are you|your |aap|unke|uske)/.test(q))return unknown()
  return clarify()
 }
-

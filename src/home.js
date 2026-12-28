@@ -36,7 +36,7 @@ let index=0,turning=false
 $('#rings').innerHTML='<b></b>'.repeat(11)
 function flip(){
  if(turning)return
- const update=()=>{index=(index+1)%roles.length;page.textContent=roles[index];page.style.fontSize=index===3?'calc(var(--wid)*.094)':'';$('#count').textContent='0'+(index+1)+' / 04'}
+ const update=()=>{index=(index+1)%roles.length;page.textContent=roles[index];page.style.fontSize=index===3?'calc(var(--wid)*.094)':''}
  if(still()){update();return}
  const old=page.cloneNode(true);old.removeAttribute('id');old.setAttribute('aria-hidden','true')
  old.style.cssText='position:absolute;inset:21% 2px 5%;display:flex;align-items:center;padding-left:4%;background:#fffdf6;color:#172220;font-weight:700;letter-spacing:-.066em;font-size:'+getComputedStyle(page).fontSize+';transform-origin:top;white-space:nowrap;z-index:2'
@@ -49,13 +49,13 @@ function menu(open){$('nav').classList.toggle('open',open);$('#burger').setAttri
 $('#burger').onclick=()=>menu(!$('nav').classList.contains('open'))
 document.addEventListener('click',e=>{if(!e.target.closest('#burger'))menu(false)})
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
-const watch=[$('.hero'),$('#doors'),$('#projects'),$('#journey'),$('#contact')],hist=$$('.history article')
+const watch=[$('.hero'),$('#doors'),$('#projects'),$('#journey'),$('#certificates'),$('#contact')],hist=$$('.history article')
 let tick=0,oldyear='',oldactive=-1
 function scan(){
  tick=0
  let active=0
  watch.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.38)active=i})
- if(scrollY+innerHeight>=document.documentElement.scrollHeight-8)active=4
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-8)active=watch.length-1
  if(oldactive!==active){$$('nav a').forEach((a,i)=>a.classList.toggle('active',i===active));oldactive=active}
  $('header').classList.toggle('scrolled',scrollY>2)
  if(!didFlip&&scrollY>56&&active===0&&!still()&&pad.getBoundingClientRect().bottom>100){flip();didFlip=true}
@@ -68,7 +68,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
 const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'})
 const clock=()=>$('#clock').textContent=fmt.format(Date.now());clock();setInterval(clock,30000)
 $('#meet').onclick=()=>$('#about').showModal()
-$('#about a').onclick=()=>$('#about').close()
+$$('#about a').forEach(a=>a.onclick=()=>$('#about').close())
 const roomsList=[['cpp','C++ & DSA'],['web','Web apps'],['python','Python']]
 const group=p=>p.category==='dsa'?'cpp':p.category
 const inGroup=g=>projects.filter(p=>group(p)===g)
@@ -90,7 +90,7 @@ function paint(){
  $('#empty').hidden=!!list.length;$('#filters').hidden=few
  $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter))
  $('#cards').classList.toggle('full',!few)
- $('#cards').innerHTML=list.map((p,i)=>`<article style="--order:${i}" class="project"><div><small>${String(i+1).padStart(2,'0')} &nbsp; / &nbsp; ${esc(tags(p.stack).slice(0,3).join(' · '))}</small><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="actions">${cta(p)}<button class="quiet" data-info="${esc(p.slug)}">View project ↗</button></div></div><img width="758" height="505" loading="lazy" src="${esc(covers[p.slug])}" alt="${esc(p.title)} illustration"></article>`).join('')
+ $('#cards').innerHTML=list.map((p,i)=>`<article style="--order:${i}" class="project"><div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="actions">${cta(p)}<button class="quiet" data-info="${esc(p.slug)}">View project ↗</button></div></div><img width="758" height="505" loading="lazy" src="${esc(covers[p.slug])}" alt="${esc(p.title)} illustration"></article>`).join('')
  animateCards();queue()
 }
 function setFilter(id,q=''){filter=id;$('#find').value=q;paint()}
@@ -102,7 +102,7 @@ $$('dialog').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.onclick=e
 function info(slug){
  const p=projects.find(k=>k.slug===slug)
  if(!p)return
- $('#detailBody').innerHTML=`<small>${esc(p.stack)}</small><h3 id="detailName">${esc(p.title)}</h3><p>${esc(p.body)}</p><div class="actions">${cta(p)}${p.url?'<a class="underline" rel="noopener" target="_blank" href="'+esc(p.url)+'">GitHub ↗</a>':''}<a class="underline" href="${initial.preview?'/preview?page=':''}/projects/${esc(p.slug)}">Project page ↗</a><button class="quiet" data-ask="${esc(p.slug)}">${initial.chatIcon} Ask about this project</button></div>`
+ $('#detailBody').innerHTML=`<h3 id="detailName">${esc(p.title)}</h3><p class="stack">${esc(p.stack)}</p><p>${esc(p.body)}</p><div class="actions">${cta(p)}${p.url?'<a class="underline" rel="noopener" target="_blank" href="'+esc(p.url)+'">GitHub ↗</a>':''}<a class="underline" href="${initial.preview?'/preview?page=':''}/projects/${esc(p.slug)}">Project page ↗</a><button class="quiet" data-ask="${esc(p.slug)}">${initial.chatIcon} Ask about this project</button></div>`
  if(!sheet.open)sheet.showModal()
 }
 $('#skills').onclick=()=>{
