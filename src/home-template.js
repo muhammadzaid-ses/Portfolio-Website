@@ -47,6 +47,7 @@ function renderHome(d,preview){
  const first=d.name.trim().split(/\s+/).at(-1)||'Zaid'
  const projects=d.projects.filter(p=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)&&p.stack).map(p=>({
   slug:p.slug,title:p.title,summary:p.summary||'',body:p.body,stack:p.stack,searchTags:searchTags(p),
+  screenCount:projectRun(p)?.shots.length||0,coverAlt:projectAlt(p),
   url:p.url,featured:p.featured,category:category(p),cover:projectImage(p)||'/art/cover-twin.webp'
  }))
  const payload=JSON.stringify({
@@ -54,7 +55,7 @@ function renderHome(d,preview){
  }).replaceAll('<','\\u003c')
  const featured=projects.filter(p=>p.featured)
  const cards=(featured.length?featured:projects.slice(0,3)).map(p=>
-   '<article class="project"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.summary)+'</p><a class="underline" href="/projects/'+esc(p.slug)+'">View project ↗</a></div><img width="758" height="505" loading="lazy" alt="" src="'+esc(p.cover)+'"></article>'
+   '<article class="project"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.summary)+'</p><a class="underline" href="/projects/'+esc(p.slug)+'">View project ↗</a></div><img width="758" height="505" loading="lazy" alt="'+esc(p.coverAlt)+'" src="'+esc(p.cover)+'"></article>'
  ).join('')
  const education=(d.education.trim()||d.role||d.name).split('\n').filter(Boolean).map(row=>{
   const [when,study,school]=row.split(' | ')

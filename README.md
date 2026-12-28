@@ -2,9 +2,15 @@
 
 # Portfolio-Website
 
-Muhammad Zaid’s software engineering portfolio includes 11 illustrated projects, a downloadable CV and Zaid’s Digital Twin. Vault Heist, UrbanEase and Hostel Warden have interactive previews on the home page.
+Muhammad Zaid’s software engineering portfolio includes 11 projects, a downloadable CV and Zaid’s Digital Twin. Vault Heist, UrbanEase and Hostel Warden have interactive previews on the home page.
 
-![Gaming Hub arcade illustration](src/art/cover-gaming.webp)
+[![Vault Heist gameplay showing four correct preorder selections](src/art/vault-heist-play.webp)](https://muhammad-zaid-folio.workspace-620377.chatgpt.site/projects/vault-heist#screens)
+
+## Project screens
+
+Each of the six projects with public source code has a gallery of original screens. Open a project, select a screen by name and choose **Full size** to inspect it. The left and right arrow keys switch screens when a gallery link has focus.
+
+The gallery entries in `src/screens.js` match the original URL and slug. Each screen has a WebP filename in `src/art/`, a short label and a caption. Use a new filename for a replacement so browsers pick up the change. Uploading a custom cover in the editor takes priority over the bundled gallery.
 
 ## Explore the portfolio
 
@@ -60,7 +66,7 @@ The test suite uses a temporary in-memory database. The build assembles the site
 
 - `src/data.js` contains the initial profile and project details. Once the editor saves a profile, the database takes precedence.
 - `src/twin.js` handles questions. The UI, demos and editor live under `src/`.
-- `src/art/` holds the WebP illustrations, Inter fonts and [font license](src/art/Inter-OFL.txt). The bundled CV is `src/cv.pdf`.
+- `src/art/` holds the project screens, illustrations, Inter fonts and [font license](src/art/Inter-OFL.txt). The bundled CV is `src/cv.pdf`.
 - `src/server.js` serves the site and handles editor requests. The local server uses SQLite. Hosted deployments use D1 as `DB`, the migration in `drizzle/` and R2 as `BUCKET`.
 - The hosted editor requires an authenticated owner identity supplied by a trusted hosting layer. Never forward a visitor-supplied identity header to the worker. Configure the hosting project separately. Repository pushes do not publish local database edits.
 

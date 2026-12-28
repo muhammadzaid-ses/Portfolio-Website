@@ -189,3 +189,22 @@ dialog{padding:12px 18px 24px}
  .twinHead small{font-size:.76rem}#thread .greeting{padding-top:5px}#chat #thread{padding:14px}
  #question{margin:10px 12px max(12px,env(safe-area-inset-bottom))}
 }
+
+/* The entire terminal or game window should stay visible at every breakpoint. */
+.card img.cover:not([src*="/art/cover-"]):not([src^="/media/"]){object-fit:contain;background:#0d1119}
+#screens{margin:1.8rem 0 2rem;scroll-margin-top:1.25rem}
+.screenList{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.screenList a{display:inline-flex;align-items:center;padding:.5rem .9rem;min-height:44px;border:1px solid var(--line);border-radius:24px;font-size:.92rem}
+.screenList a[aria-current]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.screenFrame{display:block;background:#0d1119;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:zoom-in}
+#screens .cover{width:100%;max-height:none;height:clamp(250px, min(51vw,58svh),510px);object-fit:contain;background:#0d1119;margin:0;border-radius:0}
+.screenCaption{display:flex;align-items:baseline;gap:1rem;justify-content:space-between;margin-top:.4rem}
+.fullSize{color:var(--accent);font-weight:700;font-size:.94rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#screens small{display:block;color:var(--muted);font-size:.875rem;line-height:1.6}
+@media(max-width:620px){
+ .screenList{gap:.4rem}
+ .screenList a{font-size:.875rem;padding:.45rem .8rem}
+ #screens .cover{height:auto;max-height:65svh;min-height:0}
+ .screenCaption{margin:.65rem 0;gap:.55rem}
+ .fullSize{align-items:start;padding-top:.05rem}
+}

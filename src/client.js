@@ -55,3 +55,35 @@ active();onhashchange=active
    c.addEventListener('focus',()=>replay(c))
  }
 })()
+
+// Plain links still open each original screen when scripting is disabled.
+;(()=>{
+ const gallery=document.querySelector('#screens')
+ if(!gallery)return
+ const options=[...gallery.querySelectorAll('.screenList a')]
+ const image=gallery.querySelector('.screenFrame img')
+ const caption=gallery.querySelector('[aria-live]')
+ const zoom=gallery.querySelectorAll('.screenFrame,.fullSize')
+ function select(link){
+  for(const option of options)option.removeAttribute('aria-current')
+  link.setAttribute('aria-current','true')
+  image.src=link.href
+  image.alt=caption.textContent=link.dataset.caption
+  for(const target of zoom)target.href=link.href
+ }
+ options.forEach((link,i)=>{
+  link.addEventListener('click',e=>{
+   if(e.button||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return
+   e.preventDefault()
+   select(link)
+  })
+  link.addEventListener('keydown',e=>{
+   const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+   if(!step||e.altKey||e.metaKey||e.ctrlKey)return
+   e.preventDefault()
+   const next=options[(i+step+options.length)%options.length]
+   next.focus()
+   select(next)
+  })
+ })
+})()

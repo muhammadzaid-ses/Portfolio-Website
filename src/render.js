@@ -103,16 +103,16 @@ const glyph=p=>({'vault-heist':'tree',urbanease:'chart',gaming:'game',battleship
 const cover=(p,detailPage=false)=>{
  const image=projectImage(p)
  if(!image)return `<div class="cover projectSymbol c-${category(p)}" aria-hidden="true">${icon(glyph(p))}</div>`
- const alt=p.image?p.title+' project image':'Illustration for '+p.title
+ const alt=projectAlt(p)
  return `<img class="cover" ${detailPage?'fetchpriority="high"':'loading="lazy"'} decoding="async" width="758" height="502" alt="${e(alt)}" src="${e(image)}">`
 }
-const card=p=>`<a class="card" data-project="${e(p.slug)}" data-group="${category(p)}" data-stack="${e(p.stack)}" href="/projects/${e(p.slug)}">${cover(p)}<div class="cardcopy"><div class="category">${gesture(p.slug)}</div><h3>${e(p.title)}</h3><p>${e(p.summary)}</p>${p.slug==='urbanease'?'<div class="forecastNote"><b>Simulated forecast · PKR 125,000</b><br>70% × 140,000 + 30% × 90,000</div>':''}<div class="chips">${chips(tags(p.stack).slice(0,3).join(','))}</div></div></a>`
+const card=p=>`<a class="card" data-project="${e(p.slug)}" data-group="${category(p)}" data-stack="${e(p.stack)}" href="/projects/${e(p.slug)}">${cover(p)}<div class="cardcopy"><div class="category">${gesture(p.slug)}${projectRun(p)?'<small>'+projectRun(p).shots.length+' screens</small>':''}</div><h3>${e(p.title)}</h3><p>${e(p.summary)}</p>${p.slug==='urbanease'?'<div class="forecastNote"><b>Simulated forecast · PKR 125,000</b><br>70% × 140,000 + 30% × 90,000</div>':''}<div class="chips">${chips(tags(p.stack).slice(0,3).join(','))}</div></div></a>`
 const detail=items.find(p=>path===(items===d.posts?'/blog/':'/projects/')+p.slug)
 const chosen=items===d.projects&&gallery.find(s=>s.slug===detail?.slug)
 let body=path==='/projects'?`<section class="catalog"><div class="row"><h1>Projects</h1><label class="find">${icon('search')}<input type="search" placeholder="Search projects or tools" aria-label="Search projects"></label></div><div class="filters" aria-label="Project categories"><button data-category="all" aria-pressed="true">All</button>${Object.entries(categories).filter(([g])=>items.some(p=>category(p)===g)).map(([g,label])=>`<button aria-pressed="false" data-category="${g}">${g==='dsa'?'DSA':label}</button>`).join('')}</div><div class="cards">${items.map(card).join('')}</div><div id="noResults" hidden><p>No matching projects.</p><button class="button">Show all projects</button></div></section>`:
 path==='/blog'?'<section><h1>Blog</h1>'+items.map(p=>'<a href="/blog/'+e(p.slug)+'"><h3>'+e(p.title)+'</h3>'+e(p.summary)+'</a>').join('')+'</section>':
 detail?`<section class="detail" data-project="${e(detail.slug)}"><a href="${items===d.posts?'/blog':'/projects'}">All ${items===d.posts?'posts':'projects'}</a><h1>${e(detail.title)}</h1>${detail.stack?'<div class="chips">'+chips(detail.stack)+'</div>':''}<p>${e(detail.summary)}</p>${chosen?`<button class="primary" data-demo="${chosen.slug}">${icon('play')} ${chosen.cta}</button>`:''} ${detail.url?'<a class="button" href="'+e(detail.url)+'">'+icon('github')+' GitHub repository</a>':''}
-${detail.stack?cover(detail,true):''}<p>${e(detail.body)}</p>${detail.stack?'<button class="button" id="context" data-project="'+e(detail.slug)+'"><i class="askDot" aria-hidden="true"></i> Ask about this project</button>':''}</section>`:
+${detail.stack?(projectRun(detail)?renderRun(detail):cover(detail,true)):''}<p>${e(detail.body)}</p>${detail.stack?'<button class="button" id="context" data-project="'+e(detail.slug)+'"><i class="askDot" aria-hidden="true"></i> Ask about this project</button>':''}</section>`:
 path==='/ask'?'':path==='/admin'?'<section id="editor"></section>':'<section><h1>Page unavailable</h1><a href="/">Return home</a></section>'
 
 const title=detail?.title||({'/':'Portfolio','/ask':'Digital Twin','/admin':'Editor','/projects':'Projects','/blog':'Blog'}[path]||'Page unavailable')

@@ -1,5 +1,6 @@
 // This module is server-only. Every response is assembled from the visible profile.
 const projectImage=p=>p.image?'/media/'+p.image:
+  projectRun(p)?'/art/'+projectRun(p).shots[0][0]:
   Object.hasOwn(files,'/art/cover-'+p.slug+'.webp')?'/art/cover-'+p.slug+'.webp':''
 const shortNames={
  'vault-heist':['vault','vaultheist','living vault','heist'],

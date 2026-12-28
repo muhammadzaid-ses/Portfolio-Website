@@ -2,7 +2,11 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const initial=JSON.parse($('#profile').textContent)
 const scenes=initial.scenes
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
-const covers=Object.fromEntries(initial.projects.map(p=>[p.slug,p.cover]))
+function projectPreview(p){
+ const image=`<img width="758" height="505" loading="lazy" src="${esc(p.cover)}" alt="${esc(p.coverAlt)}">`
+ if(!p.screenCount)return image
+ return `<a class="screenPreview" href="${initial.preview?'/preview?page=':''}/projects/${esc(p.slug)}#screens" aria-label="View ${p.screenCount} screens from ${esc(p.title)}">${image}<span>View ${p.screenCount} screens</span></a>`
+}
 const root=document.documentElement, projects=initial.projects, demo=$('#demoBody'), sheet=$('#details')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const pref=k=>{try{return localStorage.getItem(k)}catch{}}
@@ -99,7 +103,7 @@ function paint(){
   if(!card){
    card=document.createElement('article')
    card.className='project'
-   card.innerHTML=`<div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="actions">${cta(p)}<button class="quiet" data-info="${esc(p.slug)}">View project ↗</button></div></div><img width="758" height="505" loading="lazy" src="${esc(covers[p.slug])}" alt="${esc(p.title)} illustration">`
+   card.innerHTML=`<div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="actions">${cta(p)}<button class="quiet" data-info="${esc(p.slug)}">View project ↗</button></div></div>${projectPreview(p)}`
    projectCards.set(p.slug,card)
   }
   card.style.setProperty('--order',i)
@@ -117,7 +121,7 @@ $$('dialog').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.onclick=e
 function info(slug){
  const p=projects.find(k=>k.slug===slug)
  if(!p)return
- $('#detailBody').innerHTML=`<h3 id="detailName">${esc(p.title)}</h3><p class="stack">${esc(p.stack)}</p><p>${esc(p.body)}</p><div class="actions">${cta(p)}${p.url?'<a class="underline" rel="noopener" target="_blank" href="'+esc(p.url)+'">GitHub ↗</a>':''}<a class="underline" href="${initial.preview?'/preview?page=':''}/projects/${esc(p.slug)}">Project page ↗</a><button class="quiet" data-ask="${esc(p.slug)}">${initial.chatIcon} Ask about this project</button></div>`
+ $('#detailBody').innerHTML=`<h3 id="detailName">${esc(p.title)}</h3><p class="stack">${esc(p.stack)}</p>${p.screenCount?projectPreview(p):''}<p>${esc(p.body)}</p><div class="actions">${cta(p)}${p.url?'<a class="underline" rel="noopener" target="_blank" href="'+esc(p.url)+'">GitHub ↗</a>':''}<a class="underline" href="${initial.preview?'/preview?page=':''}/projects/${esc(p.slug)}">Project page</a><button class="quiet" data-ask="${esc(p.slug)}">${initial.chatIcon} Ask about this project</button></div>`
  if(!sheet.open)sheet.showModal()
 }
 $('#skills').onclick=()=>{

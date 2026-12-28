@@ -507,3 +507,12 @@ html.still .portal.peek .volume,html.still .portal.peek .sweep{opacity:0}
  .choices>*{font-size:14px;gap:6px;padding:9px 10px}
  .choices svg{width:15px;height:15px}
 }
+
+/* Project captures link directly to the gallery, including from the details sheet. */
+.screenPreview{display:block;min-width:0;border-radius:14px}
+.project:nth-child(even) .screenPreview{order:-1}
+.screenPreview img,.project img:not([src*="/art/cover-"]):not([src^="/media/"]){display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;background:#0d1119;border-radius:14px}
+.screenPreview span{display:block;margin-top:.85rem;color:var(--accent);font-size:.93rem;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#detailBody .screenPreview{margin:1.2rem 0}
+#detailBody .screenPreview img{max-height:42svh}
+@media(max-width:780px){.project .screenPreview{order:-1}}

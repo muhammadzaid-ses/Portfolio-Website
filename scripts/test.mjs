@@ -96,7 +96,7 @@ assert.match(gamingDate.text,/2026/)
 assert.doesNotMatch(gamingDate.text,/CV lists/)
 console.log('Homepage roles, skill filters, certificate shortcuts and project dates passed')
 assert.deepEqual(profile(home).projects.filter(p=>p.category==='python').map(p=>p.slug),['library','todo','expenses'])
-assert.equal(profile(home).projects.find(p=>p.slug==='vault-heist').cover,'/art/cover-vault-heist.webp')
+assert.equal(profile(home).projects.find(p=>p.slug==='vault-heist').cover,'/art/vault-heist-play.webp')
 assert.equal((await call('/home.css')).headers.get('content-type'),'text/css; charset=utf-8')
 for(const pose of ['zaid-portrait','zaid-stance','zaid-headshot']){
  const image=await call('/art/'+pose+'.webp')
@@ -104,6 +104,32 @@ for(const pose of ['zaid-portrait','zaid-stance','zaid-headshot']){
  assert.ok((await image.arrayBuffer()).byteLength<200000)
 }
 assert.ok((await (await call('/projects/vault-heist')).text()).includes('https://github.com/muhammadzaid-ses/Vault_Heist_Game-using-Trees-'))
+const runs={'vault-heist':4,battleship:3,urbanease:4,library:3,todo:2,expenses:2}
+const images=new Set()
+for(const project of profile(home).projects){
+ const count=runs[project.slug]||0
+ assert.equal(project.screenCount,count)
+ const page=await (await call('/projects/'+project.slug)).text()
+ assert.equal(page.includes('id="screens"'),!!count)
+ if(!count){assert.equal(project.cover,'/art/cover-'+project.slug+'.webp');continue}
+ assert.ok(page.includes('href="'+project.url+'"'))
+ const shots=Array.from(page.matchAll(/href="(\/art\/[^"]+\.webp)" data-caption=/g),m=>m[1])
+ assert.equal(shots.length,count)
+ assert.equal(shots[0],project.cover)
+ assert.ok(!project.coverAlt.includes('Illustration'))
+ for(const file of shots){
+  const r=await call(file)
+  assert.equal(r.status,200)
+  assert.equal(r.headers.get('content-type'),'image/webp')
+  const bytes=Buffer.from(await r.arrayBuffer())
+  assert.ok(bytes.toString('ascii',8,12)==='WEBP')
+  assert.deepEqual(bytes,fs.readFileSync('src'+file))
+  images.add(file)
+ }
+}
+assert.equal(images.size,18)
+console.log('All 18 project screens, source links and five remaining illustrations passed')
+
 const old=structuredClone(state)
 delete old.leetcode
 old.projects=old.projects.filter(p=>p.slug!=='vault-heist')
@@ -159,7 +185,7 @@ turn=await query('Compare it with Gaming Hub',turn.context)
 assert.ok(turn.links.length===2)
 assert.equal((await query('CV and LinkedIn')).links.length,2)
 for(const p of migrated.projects.filter(p=>!p.archived)){
- const cover='/art/cover-'+p.slug+'.webp'
+ const cover=profile(home).projects.find(item=>item.slug===p.slug).cover
  assert.ok((await (await call('/projects')).text()).includes(cover))
  assert.ok((await (await call('/projects/'+p.slug)).text()).includes(cover))
  assert.equal((await call(cover)).headers.get('content-type'),'image/webp')
