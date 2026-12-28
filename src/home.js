@@ -50,7 +50,7 @@ $('#burger').onclick=()=>menu(!$('nav').classList.contains('open'))
 document.addEventListener('click',e=>{if(!e.target.closest('#burger'))menu(false)})
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
 const watch=[$('.hero'),$('#doors'),$('#projects'),$('#journey'),$('#certificates'),$('#contact')],hist=$$('.history article')
-let tick=0,oldyear='',oldactive=-1
+let tick=0,previousEntry=null,oldyear='',oldactive=-1
 function scan(){
  tick=0
  let active=0
@@ -60,7 +60,7 @@ function scan(){
  $('header').classList.toggle('scrolled',scrollY>2)
  if(!didFlip&&scrollY>56&&active===0&&!still()&&pad.getBoundingClientRect().bottom>100){flip();didFlip=true}
  let entry=hist.findLast(a=>a.getBoundingClientRect().top<innerHeight*.53)||hist[0]
- hist.forEach(a=>a.classList.toggle('current',a===entry))
+ if(previousEntry!==entry){previousEntry?.classList.remove('current');entry?.classList.add('current');previousEntry=entry}
  if(entry&&entry.dataset.year!==oldyear){const y=$('#bigyear');oldyear=entry.dataset.year;y.textContent=oldyear;if(!still())y.animate([{opacity:.25,transform:'translateY(12px)'},{}],300)}
 }
 function queue(){if(!tick)tick=requestAnimationFrame(scan)}
@@ -82,6 +82,7 @@ function cta(p){
  let s=scenes.find(v=>v.slug===p.slug)
  return s?`<button class="btn" data-game="${p.slug}">${s.cta} ↗</button>`:''
 }
+const projectCards=new Map()
 function paint(){
  const q=$('#find').value.toLowerCase().trim().replace(/cpp/g,'c++')
  const few=filter==='featured',list=projects.filter(p=>(few?p.featured:filter==='all'||group(p)===filter)&&(p.title+' '+p.stack+' '+p.summary).toLowerCase().includes(q))
@@ -90,7 +91,18 @@ function paint(){
  $('#empty').hidden=!!list.length;$('#filters').hidden=few
  $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter))
  $('#cards').classList.toggle('full',!few)
- $('#cards').innerHTML=list.map((p,i)=>`<article style="--order:${i}" class="project"><div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="actions">${cta(p)}<button class="quiet" data-info="${esc(p.slug)}">View project ↗</button></div></div><img width="758" height="505" loading="lazy" src="${esc(covers[p.slug])}" alt="${esc(p.title)} illustration"></article>`).join('')
+ const cards=list.map((p,i)=>{
+  let card=projectCards.get(p.slug)
+  if(!card){
+   card=document.createElement('article')
+   card.className='project'
+   card.innerHTML=`<div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="actions">${cta(p)}<button class="quiet" data-info="${esc(p.slug)}">View project ↗</button></div></div><img width="758" height="505" loading="lazy" src="${esc(covers[p.slug])}" alt="${esc(p.title)} illustration">`
+   projectCards.set(p.slug,card)
+  }
+  card.style.setProperty('--order',i)
+  return card
+ })
+ $('#cards').replaceChildren(...cards)
  animateCards();queue()
 }
 function setFilter(id,q=''){filter=id;$('#find').value=q;paint()}

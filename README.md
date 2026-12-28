@@ -8,7 +8,7 @@ Muhammad Zaid’s software engineering portfolio includes 11 illustrated project
 
 ## Explore the portfolio
 
-Move over any text in the portfolio to scatter the letters, or tap text on a touchscreen. Editable fields and reduced-motion mode keep the text still. Hover over the lower half of the portrait or tap the circular arrow to switch poses. Open **Explore** and choose a door for C++ and DSA, web apps or Python. Projects and door counts come from the published profile. The footer has a reduced-motion setting, and the previous Follow the Dot tour is available at `/story`.
+Move over any text in the portfolio to scatter the letters, or tap text on a touchscreen. Editable fields and reduced-motion mode keep the text still. Hover over the lower half of the portrait or tap the circular arrow to switch poses. Open **Explore** and choose a door for C++ and DSA, web apps or Python. Projects and door counts come from the published profile. The footer has a reduced-motion setting. Old `/story` bookmarks redirect to the current homepage.
 
 The certificates section reads from `src/certificates.js`. Each entry uses its Coursera verification ID as the filename for the original PDF and the WebP preview in src/art. The same entries supply the Digital Twin’s answers.
 
@@ -77,4 +77,3 @@ The test suite uses a temporary in-memory database. The build assembles the site
 - [University email](mailto:i253088@isb.nu.edu.pk)
 - [LinkedIn](https://www.linkedin.com/in/muhammad-zaid-8396353a8)
 - [LeetCode](https://leetcode.com/u/MZaId1506/)
-

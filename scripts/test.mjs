@@ -9,7 +9,7 @@ assert.equal((await call('/api/publish',{})).status,403)
 assert.deepEqual(Buffer.from(await (await call('/cv')).arrayBuffer()),fs.readFileSync('src/cv.pdf'))
 let {state,revision}=await (await call('/api/edit',null,true)).json()
 assert.equal(state.projects.length,11)
-const initialProjectsForStory=structuredClone(state.projects)
+const publishedProjects=structuredClone(state.projects)
 for(let p of state.projects)assert.equal((await call('/projects/'+p.slug)).status,200)
 for(let [q,t] of [['Show me your CV','CV'],['Which project uses React and SQLite?','Warden'],['Zaid ne FSc kahan se ki?','91%'],['How does UrbanEase forecast sales?','70%'],['What projects have you built?','Gaming Hub'],['Where did Zaid intern?','no employment'],['Which project demonstrates OOP in Python?','Library'],['Where do you study?','FAST'],['what are your skills','Dart'],['matric marks','94%']]){
 let r=await ask(q);console.log(q,r.text.slice(0,40));assert.ok(r.text.includes(t))}
@@ -34,8 +34,13 @@ assert.equal((await ask('Show me your LeetCode')).url,leetcode)
 assert.equal((await ask('What’s your strongest DSA project?')).slug,'vault-heist')
 assert.equal((await ask('What about simple C++ projects?')).url,'/projects?group=cpp')
 assert.equal((await ask('Tell me about Urban Ease')).slug,'urbanease')
-// Keep the previous guided tour usable at its own address.
-const site=await (await call('/story')).text()
+for(const oldPath of ['/story','/story/','/story?from=bookmark']){
+ const redirect=await call(oldPath)
+ assert.equal(redirect.status,308)
+ assert.equal(redirect.headers.get('location'),'/')
+}
+assert.doesNotMatch(await (await call('/sitemap.xml')).text(),/\/story/)
+assert.match(await (await call('/preview?page=/story',null,true)).text(),/id="doorRow"/)
 const home=await (await call('/')).text()
 const homeCode=await (await call('/home.js')).text()
 assert.doesNotThrow(()=>new Function(homeCode))
@@ -66,7 +71,7 @@ for(const [id,issuer,title] of [
 console.log('Certificate links, original PDFs, preview images and course questions passed')
 assert.match(home, /aria-label="Change avatar pose"/)
 assert.ok(home.includes(leetcode)&&home.includes('href="/cv"'))
-assert.ok(home.includes('href="/story"'))
+assert.doesNotMatch(home,/Follow the dot|href="\/story"|id="threadLine"|id="flight"|id="camera"/i)
 assert.ok(!home.includes('ExampleKit'))
 const profile=html=>JSON.parse(html.match(/id="profile">([^<]*)<\/script>/)[1])
 assert.equal(profile(home).projects.length,11)
@@ -78,15 +83,7 @@ for(const pose of ['zaid-portrait','zaid-stance','zaid-headshot']){
  assert.equal(image.headers.get('content-type'),'image/webp')
  assert.ok((await image.arrayBuffer()).byteLength<200000)
 }
-assert.equal(site.split(leetcode).length-1,3)
-assert.ok(site.includes('fetchpriority="high" src="/art/vault-heist.webp"'))
-assert.ok(site.includes('data-src="/art/urbanease.webp"'))
 assert.ok((await (await call('/projects/vault-heist')).text()).includes('https://github.com/muhammadzaid-ses/Vault_Heist_Game-using-Trees-'))
-for(const slug of ['vault-heist','urbanease','hostel']){
- const r=await call('/art/'+slug+'.webp')
- assert.equal(r.headers.get('content-type'),'image/webp')
- assert.ok((await r.arrayBuffer()).byteLength<230000)
-}
 const old=structuredClone(state)
 delete old.leetcode
 old.projects=old.projects.filter(p=>p.slug!=='vault-heist')
@@ -147,10 +144,6 @@ for(const p of migrated.projects.filter(p=>!p.archived)){
  assert.ok((await (await call('/projects/'+p.slug)).text()).includes(cover))
  assert.equal((await call(cover)).headers.get('content-type'),'image/webp')
 }
-// Follow the Dot renders from published data, including when the owner changes the gallery.
-const {gzipSync}=await import('node:zlib')
-const addedBytes=gzipSync(['story.js','trail.js','motion.css'].map(n=>fs.readFileSync('src/'+n,'utf8')).join('\n')).length
-assert.ok(addedBytes<30000)
 const catalog=await (await call('/projects')).text()
 const script=await (await call('/client.js')).text()
 const style=await (await call('/style.css')).text()
@@ -158,25 +151,17 @@ assert.doesNotThrow(()=>new Function(script))
 for(const code of [homeCode,script]){
  assert.ok(code.includes('caretPositionFromPoint')&&code.includes('pointermove')&&code.includes('CSS.highlights'))
 }
-for(const path of ['/','/story','/projects','/ask','/projects/vault-heist']){
+for(const path of ['/','/projects','/ask','/projects/vault-heist']){
  const html=await (await call(path)).text()
  assert.doesNotMatch(html,/class="kicker"|&nbsp; \/ &nbsp;/)
  assert.ok(html.includes(path==='/'?'/home.js':'/client.js'))
 }
 assert.ok(style.includes('prefers-reduced-motion:reduce')&&style.includes('@view-transition'))
 assert.ok(script.includes("matchMedia('(prefers-reduced-motion: reduce)')"))
-assert.ok(site.includes('id="roomTree"')&&site.includes('id="quiet"')&&site.includes('class="letter"'))
-assert.ok(site.indexOf('Matriculation · 94%')<site.indexOf('FSc Pre-Engineering · 91%'))
-assert.ok(site.indexOf('FSc Pre-Engineering · 91%')<site.indexOf('BS Software Engineering'))
-const evidence=(page,name)=>{
- const group=[...page.matchAll(/data-links="([^"]+)">([^<]+)</g)].find(m=>m[2]===name)
- return group?JSON.parse(group[1].replaceAll('&quot;','"')).map(p=>p[0]):[]
-}
-assert.deepEqual(evidence(site,'Python'),['library','todo','expenses'])
-assert.deepEqual(evidence(site,'DSA'),['vault-heist'])
-assert.match(site,/<span>Flutter<\/span>/)
+assert.doesNotMatch(script+style,/threadLine|roomTree|Follow the Dot/i)
+assert.ok(home.includes('Matriculation · 94%')&&home.includes('FSc Pre-Engineering · 91%'))
 assert.equal(catalog.match(/class="gesture /g).length,11)
-for(const p of initialProjectsForStory){
+for(const p of publishedProjects){
  assert.ok(catalog.includes('class="gesture g-'+p.slug+'"'))
  const page=await (await call('/projects/'+p.slug)).text()
  assert.ok(page.includes('id="context" data-project="'+p.slug+'"'))
@@ -200,9 +185,6 @@ assert.equal((await call('/api/publish',{state:revised,revision:6},true)).status
 const newPage=await (await call('/')).text()
 assert.ok(!newPage.includes('/projects/vault-heist')&&newPage.includes('/projects/new-tool'))
 assert.deepEqual(profile(newPage).projects.filter(p=>p.category==='python').map(p=>p.slug),['library','todo','expenses','new-tool'])
-const updated=await (await call('/story')).text()
-assert.ok(!updated.includes('id="roomTree"')&&!updated.includes('/projects/vault-heist'))
-assert.ok(updated.includes('href="#projects"')&&updated.includes('class="gesture g-new-tool"'))
-assert.deepEqual(evidence(updated,'Python'),['library','todo','expenses','new-tool'])
-console.log('Passed Follow the Dot checks. Added motion sources gzip to '+addedBytes+' bytes.')
-
+const updated=await (await call('/projects')).text()
+assert.ok(!updated.includes('href="/projects/vault-heist"')&&updated.includes('class="gesture g-new-tool"'))
+console.log('Single portfolio, bookmarks, project gallery and publishing updates passed')

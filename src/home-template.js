@@ -67,7 +67,6 @@ ${preview?'<a class="previewBack" href="/admin">Draft preview · Back to editor<
 <div class="history">
 ${education}
 <button class="underline" id="skills">Explore my skills ↗</button>
-<a class="underline classic" href="/story">Follow the dot ↗</a>
 </div></div></section>
 <section class="wrap space" id="certificates" aria-labelledby="certificateTitle">
 <h2 id="certificateTitle">Certificates</h2>
@@ -82,7 +81,7 @@ ${education}
 <div class="bio"><img loading="lazy" src="/art/zaid-headshot.webp" alt="${esc(d.name)} in a navy suit and blue tie" width="540" height="540"><div>
 <h3 id="aboutTitle">${esc(d.name)}</h3><p class="bioRole">${esc(d.role)}<br>${esc(d.location)}</p><p>${esc(d.bio)}</p>
 <div class="bioLinks"><a href="#journey" class="underline">My journey ↓</a><a href="#certificates" class="underline">Certificates ↓</a></div></div></div></dialog>
-<div id="passage" hidden><div id="backdrop"></div><div id="camera"></div><div id="flare"></div><img id="flight" alt=""><button id="skip">Skip animation →</button></div><div id="status" class="sr" role="status"></div>
+<div id="passage" role="dialog" aria-modal="true" aria-label="Opening projects" hidden><div id="flare" aria-hidden="true"></div><button id="skip">Skip animation →</button></div><div id="status" class="sr" role="status"></div>
 <dialog id="details" aria-labelledby="detailName"><button class="x" aria-label="Close details">${icon('close')}</button><div id="detailBody"></div></dialog>
 <dialog id="demo" aria-labelledby="demoTitle"><button class="x" aria-label="Close demo">${icon('close')}</button><div id="demoBody"></div></dialog>
 <dialog id="chat" aria-labelledby="twinTitle"><button class="x" id="close" aria-label="Close conversation">${icon('close')}</button>

@@ -100,7 +100,7 @@ async function send(value,slug){
   if(request===active){request=null;show()}
  }
 }
-for(const f of document.querySelectorAll('#question,#heroAsk'))f.onsubmit=e=>{
+for(const f of document.querySelectorAll('#question'))f.onsubmit=e=>{
  e.preventDefault();const i=f.querySelector('input')
  if(!request&&i.value.trim()){const value=i.value;i.value='';send(value)}
 }

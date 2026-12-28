@@ -10,3 +10,48 @@ $('nav').onclick=()=>menu(false)
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
 function active(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===(location.pathname==='/'?'/'+location.hash:'/'+location.pathname.split('/')[1])))}
 active();onhashchange=active
+
+;(()=>{
+ const system=matchMedia('(prefers-reduced-motion: reduce)')
+ const html=document.documentElement, toggle=$('#quiet')
+ const quiet=()=>system.matches||html.hasAttribute('data-quiet')
+ function syncPreference(){
+   toggle.disabled=system.matches
+   toggle.setAttribute('aria-pressed',String(quiet()))
+   toggle.title=system.matches?'Reduced motion is enabled on this device':'Use a static layout'
+ }
+ toggle.onclick=()=>{
+   const enabled=html.toggleAttribute('data-quiet')
+   try{localStorage.quiet=enabled?'1':'0'}catch{}
+   syncPreference()
+ }
+ syncPreference()
+ system.addEventListener('change',syncPreference)
+ // The browser handles the small, finite card animations. Only replay on intent.
+ const all=s=>[...document.querySelectorAll(s)]
+ const cards=all('.card')
+ const replay=target=>{
+   if(!target||quiet())return
+   const icon=target.querySelector('.gesture')||target
+   if(icon.classList.contains('play')){
+     icon.getAnimations?.({subtree:true}).forEach(a=>{
+       if(a.animationName){a.currentTime=0;a.play()}
+     })
+   }else icon.classList.add('play')
+ }
+ if('IntersectionObserver' in window){
+   const once=new WeakSet()
+   const observer=new IntersectionObserver(entries=>{
+     for(const {target,isIntersecting} of entries){
+       const icon=target.querySelector('.gesture')||target
+       icon.classList.toggle('paused',!isIntersecting)
+       if(isIntersecting&&!once.has(target)){once.add(target);replay(target)}
+     }
+   },{rootMargin:'0px 0px -5% 0px',threshold:.1})
+   for(const c of [...all('.gesture'),$('#context')].filter(Boolean))observer.observe(c)
+ }
+ for(const c of cards){
+   c.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')replay(c)})
+   c.addEventListener('focus',()=>replay(c))
+ }
+})()

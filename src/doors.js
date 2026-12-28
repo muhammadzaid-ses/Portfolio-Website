@@ -50,13 +50,10 @@ function carving(j,uid){
  <path d="M120 320L140 343L120 366L100 343ZM120 326L105 343L120 360L135 343Z" fill-rule="evenodd"/></g>
  </svg>`
 }
-function motes(count){
- return Array.from({length:count},(_,i)=>`<i style="left:${(i*47+15)%99}%;top:${(i*53+21)%97}%;--delay:-${(i*13%37)/10}s;--tempo:${2.5+(i*27%34)/10}s;--size:${1+((i*7)%3)}px"></i>`).join('')
-}
 function gate(j,uid){
  return `<span class="gate" style="--light:${materials[j].light};--paint:${materials[j].paint[1]};--edge:${materials[j].bevel}" aria-hidden="true">
  <span class="aura"></span><span class="throw"></span><span class="reflection"></span>
- <span class="lintel"></span><span class="beyond"><span></span></span>
+ <span class="lintel"></span><span class="beyond"></span>
  <span class="volume"></span><span class="sweep"></span>
  <span class="hinge">
  <span class="panel">
@@ -65,7 +62,7 @@ function gate(j,uid){
  </span>
  </span>
  <span class="step"></span><span class="threshold"></span>
- <span class="specks">${motes(16)}</span></span>`
+ </span>`
 }
 const row=$('#doorRow')
 row.innerHTML=roomsList.map(([id,title],j)=>`<button class="portal" data-door="${id}" ${inGroup(id).length?'':'disabled'} style="--light:${materials[j].light}" aria-label="Open ${title} door, ${inGroup(id).length} projects" aria-controls="projects">
@@ -74,173 +71,168 @@ row.innerHTML=roomsList.map(([id,title],j)=>`<button class="portal" data-door="$
 const entries=$$('.portal')
 const hatch=$$('.hatch i')
 hatch.forEach((h,i)=>{h.innerHTML=carving(3,'hero'+i)})
-$('.archWell').insertAdjacentHTML('beforeend','<span class="specks">'+motes(22)+'</span>')
-const passage=$('#passage'),camera=$('#camera'),flight=$('#flight'),work=$('#projects'),statusLine=$('#status')
-let running=null, activeDoor=null, autoPreview=false
+const passage=$('#passage'),flare=$('#flare'),skip=$('#skip'),work=$('#projects'),statusLine=$('#status')
+let running=null,activeDoor=null
 function touchDoor(b){
- if(running||b?.disabled)return
+ if(running||b?.disabled||b===activeDoor)return
+ activeDoor?.classList.remove('peek')
  activeDoor=b
- entries.forEach(d=>d.classList.toggle('peek',b===d))
+ b?.classList.add('peek')
+}
+
+// Warm at most one cover per category as Explore approaches the viewport.
+// Fetching or decoding a slow image never delays the opening or skip action.
+const coversReady=new Map()
+function warm(button){
+ const id=button.dataset.door
+ if(button.disabled||coversReady.has(id)||navigator.connection?.saveData)return
+ const project=inGroup(id)[0]
+ if(!project)return
+ const image=new Image()
+ coversReady.set(id,image)
+ image.decoding='async'
+ image.fetchPriority='low'
+ image.src=project.cover
+ image.decode?.().catch(()=>coversReady.delete(id))
 }
 for(const b of entries){
- b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')touchDoor(b)})
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){warm(b);touchDoor(b)}})
  b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&activeDoor===b)touchDoor(null)})
  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))touchDoor(b)})
  b.addEventListener('blur',()=>{if(b===activeDoor)touchDoor(null)})
  b.addEventListener('click',()=>enterDoor(b))
 }
 $('#allLink').onclick=e=>{e.preventDefault();browse('all')}
-$('#allLink').firstChild.textContent='Browse all '+projects.length+' projects '
-$('.return').onclick=()=>{autoPreview=false;touchDoor(null)}
-const inView=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{
- target.classList.toggle('onstage',isIntersecting)
- if(target===row&&isIntersecting&&!autoPreview&&!activeDoor&&!running&&!still()){
-  autoPreview=true
-  touchDoor(entries.find(d=>!d.disabled)||null)
- }else if(target===row&&!isIntersecting&&!running){
-  touchDoor(null);autoPreview=false
+$('.return').onclick=()=>touchDoor(null)
+const nearby=new IntersectionObserver(items=>{
+ if(!items.some(item=>item.isIntersecting))return
+ nearby.disconnect()
+ entries.forEach(warm)
+},{rootMargin:'240px 0px'})
+nearby.observe(row)
+const inView=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  target.classList.toggle('onstage',isIntersecting)
+  if(!isIntersecting)touchDoor(null)
  }
-}),{threshold:.37})
-inView.observe(row);inView.observe($('#arch'))
+})
+inView.observe(row)
 const ease='cubic-bezier(.22,.7,.2,1)'
-const reveal=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{
- if(!isIntersecting)return
- reveal.unobserve(target)
- if(!still()&&!running&&target.isConnected)target.animate([
- {opacity:0,transform:'perspective(1150px) translate3d(0,40px,-90px) rotateX(8deg)'},{opacity:1,transform:'none'}
- ],{duration:660,easing:ease})
-}),{rootMargin:'0px 0px 6% 0px'})
+const reveal=new IntersectionObserver(items=>{
+ for(const {target,isIntersecting} of items){
+  if(!isIntersecting)continue
+  reveal.unobserve(target)
+  if(!still()&&!running&&target.isConnected)target.animate([
+   {opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}
+  ],{duration:320,easing:ease})
+ }
+})
 function animateCards(){
  reveal.disconnect()
- if(still())return
+ if(still()||running)return
  $$('.project').forEach(el=>reveal.observe(el))
 }
-function tilt(el,rx,ry){
- if(still())return
- el.style.setProperty('--rx',rx+'deg');el.style.setProperty('--ry',ry+'deg')
-}
-$('#arch').parentElement.onpointermove=e=>{
- if(e.pointerType!=='mouse'||still())return
- const r=e.currentTarget.getBoundingClientRect()
- tilt($('#arch'),(0.5-(e.clientY-r.top)/r.height)*5,((e.clientX-r.left)/r.width-.5)*10)
-}
-$('.portrait').onpointerleave=()=>tilt($('#arch'),0,0)
-$('#cards').onpointermove=e=>{
- const card=e.target.closest('.project')
- if(running||!card||e.pointerType!=='mouse'||still())return
- const r=card.getBoundingClientRect()
- tilt(card.querySelector('img'),(0.5-(e.clientY-r.top)/r.height)*10,((e.clientX-r.left)/r.width-.5)*13)
-}
-$('#cards').onpointerout=e=>{
- const card=e.target.closest('.project')
- if(card&&!card.contains(e.relatedTarget))tilt(card.querySelector('img'),0,0)
-}
 
+// Queue at most one pointer-driven layout read per frame.
+function installTilt(container,selector,image,rangeX,rangeY){
+ let frame=0,x,y,current
+ const clear=()=>{
+  cancelAnimationFrame(frame);frame=0
+  if(current){current.art.style.removeProperty('--rx');current.art.style.removeProperty('--ry')}
+  current=null
+ }
+ function draw(){
+  frame=0
+  if(!current||running||still())return
+  const {box,art}=current,r=box.getBoundingClientRect()
+  art.style.setProperty('--rx',((.5-(y-r.top)/r.height)*rangeX).toFixed(2)+'deg')
+  art.style.setProperty('--ry',(((x-r.left)/r.width-.5)*rangeY).toFixed(2)+'deg')
+ }
+ container.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||still()||running)return
+  const box=e.target.closest(selector)
+  if(box!==current?.box){clear();if(box)current={box,art:box.querySelector(image)}}
+  x=e.clientX;y=e.clientY
+  if(current&&!frame)frame=requestAnimationFrame(draw)
+ },{passive:true})
+ container.addEventListener('pointerleave',clear)
+}
+installTilt($('.portrait'),'.portrait','#arch',5,10)
+installTilt($('#cards'),'.project','img',10,13)
 
-function land(id){
- if(filter!==id || $('#find').value)setFilter(id)
- const offset=$('header').offsetHeight
+function land(key){
  const inset=parseFloat(getComputedStyle(work).paddingTop)
- const y=work.getBoundingClientRect().top+scrollY-offset+inset-Math.min(32,innerHeight*.04)
+ const y=work.getBoundingClientRect().top+scrollY-$('header').offsetHeight+inset-Math.min(32,innerHeight*.04)
+ if(filter!==key||$('#find').value)setFilter(key)
  window.scrollTo({top:Math.round(y),behavior:'instant'})
 }
-function finishPass(ticket){
- if(!ticket||ticket!==running)return
- running=null
- ticket.fx.forEach(a=>a.cancel())
- clearTimeout(ticket.safety)
- document.removeEventListener('keydown',skipKey)
- $('#skip').onclick=null
- passage.hidden=true
- root.classList.remove('crossing')
- ticket.inert.forEach(el=>el.inert=false)
- camera.replaceChildren()
- if(ticket.destination)ticket.destination.style.removeProperty('visibility')
- if(!ticket.landed)land(ticket.key)
- flight.removeAttribute('src')
- touchDoor(null);autoPreview=false
+function arrive(key){
  $('#workTitle').focus({preventScroll:true})
- statusLine.textContent=materials[ticket.j].title+' opened. '+inGroup(ticket.key).length+' projects.'
+ statusLine.textContent=roomsList.find(room=>room[0]===key)[1]+' opened. '+inGroup(key).length+' projects.'
  queue()
 }
+function finishPass(ticket){
+ if(!ticket||running!==ticket)return
+ clearTimeout(ticket.safety)
+ ticket.fade?.cancel()
+ document.removeEventListener('keydown',skipKey)
+ skip.onclick=null
+ ticket.button.classList.remove('opening')
+ if(!ticket.landed)land(ticket.key)
+ passage.hidden=true
+ root.classList.remove('crossing')
+ running=null
+ touchDoor(null)
+ arrive(ticket.key)
+}
 function skipKey(e){
+ if(e.key==='Tab'){e.preventDefault();skip.focus({preventScroll:true})}
  if(e.key==='Escape'){e.preventDefault();finishPass(running)}
 }
 function enterDoor(button){
- if(running)return
+ if(running||button.disabled)return
  const key=button.dataset.door,j=entries.indexOf(button)
- if(still()||!button.animate){
-  land(key);$('#workTitle').focus({preventScroll:true});return
+ if(still()||!flare.animate){
+  touchDoor(null);land(key);arrive(key);return
  }
- const t=running={key,j,startWidth:innerWidth,fx:[],inert:[],landed:false}
- t.safety=setTimeout(()=>finishPass(t),3200)
+ // Open the mounted panel from its current angle. A single viewport-sized
+ // light layer covers the one content update. No duplicate scene or zoom.
+ const started=performance.now()
+ const box=button.querySelector('.gate').getBoundingClientRect()
+ touchDoor(button)
+ const t=running={key,button,startWidth:innerWidth,landed:false}
  const end=()=>finishPass(t)
- const fx=(element,frames,duration,delay=0,easing=ease,fill='both')=>{
-  const a=element.animate(frames,{duration,delay,easing,fill})
-  t.fx.push(a);return a
- }
+ const compact=innerWidth<=780
+ const openMs=compact?360:440,fadeMs=compact?180:220
+ // Use an absolute budget so dropped frames cannot queue a second long fade.
+ const deadline=started+openMs+fadeMs
+ t.safety=setTimeout(end,openMs+fadeMs+34)
  try{
-  const source=button.querySelector('.gate')
-  const start=source.getBoundingClientRect(),panel=source.querySelector('.panel')
-  const pose=getComputedStyle(panel).transform
-  const isOpen=button.classList.contains('peek')
-  const first=inGroup(key)[0]
-  flight.src=covers[first.slug]
-  passage.style.setProperty('--light',materials[j].light)
-  passage.hidden=false;root.classList.add('crossing')
-  camera.innerHTML=gate(j,'transition')
-  const gateEl=camera.firstElementChild
-  const vw=passage.clientWidth,vh=passage.clientHeight
-  const w=Math.min(vw*.60,vh*.405,470),h=w*450/272
-  const x=vw/2-w/2,y=vh*.475-h/2
-  Object.assign(camera.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'})
-  const dx=start.left+start.width/2-vw/2, dy=start.top+start.height/2-vh*.475
-  const startTransform='translate3d('+dx+'px,'+dy+'px,0) scale('+(start.width/w)+')'
-  t.inert=[$('header'),$('main'),$('footer')]
-  t.inert.forEach(el=>el.inert=true)
-  $('#skip').onclick=end;$('#skip').focus({preventScroll:true})
+  button.classList.add('opening')
+  root.classList.add('crossing')
+  flare.style.setProperty('--light',materials[j].light)
+  flare.style.setProperty('--origin',(box.left+box.width/2)+'px '+(box.top+box.height*.6)+'px')
+  passage.hidden=false
+  skip.onclick=end;skip.focus({preventScroll:true})
   document.addEventListener('keydown',skipKey)
   statusLine.textContent='Opening '+materials[j].title
-  // Match the source door in screen space, then move it into a full cinematic view.
-  fx($('#backdrop'),[{opacity:0},{opacity:1}],345)
-  fx(camera,[{transform:startTransform},{transform:'translate3d(0,0,0) scale(1)'}],590)
-  fx(gateEl.querySelector('.panel'),[{transform:pose==='none'?'rotateY(0deg)':pose},{transform:'rotateY(-111deg)'}],960,60,'cubic-bezier(.44,.035,.145,1)')
-  gateEl.classList.add('burst')
-  for(const n of ['.aura','.throw','.volume','.specks','.threshold','.sweep']){
-   const value=getComputedStyle(source.querySelector(n)).opacity
-   fx(gateEl.querySelector(n),[{opacity:value},{opacity:1}],650,n==='.volume'?160:40)
-  }
-  fx(gateEl.querySelector('.beyond'),[{filter:'brightness('+(isOpen?1.16:.9)+')'},{filter:'brightness(1.23)'}],590)
-  fx(gateEl,[{transform:'perspective(1050px) translateZ(0)'},{transform:'perspective(1050px) translateZ(645px)'}],710,775,'cubic-bezier(.68,0,.36,1)')
-  fx($('#flare'),[{opacity:0,transform:'scale(.55)'},{opacity:.57,offset:.65,transform:'scale(1.1)'},{opacity:.93,transform:'scale(1.6)'}],775,475,'ease-in')
-  const flipTime=fx(flight,[
-   {opacity:0,transform:'perspective(900px) translate3d(0,15px,-350px) rotateY(-32deg) scale(.26)'},
-   {opacity:1,offset:.58,transform:'perspective(900px) translate3d(0,0,-110px) rotateY(-12deg) scale(.75)'},
-   {opacity:1,transform:'perspective(900px) translate3d(0,0,0) rotateY(0deg) scale(1)'}
-  ],535,710,'cubic-bezier(.24,.50,.33,1)')
-  // Change the page underneath only once it is covered in light.
-  flipTime.onfinish=()=>{
+  t.fade=flare.animate([{opacity:0},{offset:.34,opacity:0},{opacity:1}],{duration:openMs,easing:'ease-in',fill:'both'})
+  t.fade.onfinish=()=>{
    if(running!==t)return
    try{
-    setFilter(key);land(key);t.landed=true
-    const art=t.destination=$('.project img')
-    art.loading='eager'
-    const to=art.getBoundingClientRect(),from=flight.getBoundingClientRect()
-    art.style.visibility='hidden'
-    const tx=to.left+to.width/2-from.left-from.width/2,ty=to.top+to.height/2-from.top-from.height/2
-    const target='translate3d('+tx+'px,'+ty+'px,0) scale('+(to.width/from.width)+','+(to.height/from.height)+')'
-    fx($('#backdrop'),[{opacity:1},{opacity:0}],390);fx(camera,[{opacity:1},{opacity:0}],335)
-    fx($('#flare'),[{opacity:.93},{opacity:0}],515)
-    fx($('body .project>div'),[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],430,120)
-    const last=fx(flight,[{transform:'translate3d(0,0,0) scale(1)',boxShadow:'0 0 85px rgb(var(--light) / .78)'},{transform:target,boxShadow:'none'}],600)
-    last.onfinish=end
-   }catch(err){console.error(err);end()}
+    land(key);t.landed=true
+    const remaining=Math.min(fadeMs,deadline-performance.now())
+    if(remaining<65){end();return}
+    t.fade.cancel()
+    t.fade=flare.animate([{opacity:1},{opacity:0}],{duration:remaining,easing:'ease-out',fill:'both'})
+    t.fade.onfinish=end
+   }catch(error){console.error(error);end()}
   }
- }catch(err){console.error(err);end()}
+ }catch(error){console.error(error);end()}
 }
 addEventListener('resize',()=>{if(running&&Math.abs(innerWidth-running.startWidth)>50)finishPass(running)})
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)finishPass(running)})
-reduced.addEventListener('change',()=>{if(running&&reduced.matches)finishPass(running)})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPass(running)})
+reduced.addEventListener('change',()=>{if(reduced.matches)finishPass(running)})
 function routeSection(){
  if(location.hash==='#about'&&!$('#about').open)$('#about').showModal()
  if(location.hash==='#skills'&&!sheet.open)$('#skills').click()

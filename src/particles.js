@@ -3,7 +3,7 @@
 ;(()=>{
  const html=document.documentElement
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- const quiet=()=>reduce.matches||html.matches('.still,[data-quiet]')||document.hidden
+ const quiet=()=>html.classList.contains('crossing')||reduce.matches||html.matches('.still,[data-quiet]')||document.hidden
  const layer=document.createElement('canvas'),sample=document.createElement('canvas')
  const ctx=layer.getContext('2d'),ink=sample.getContext('2d',{willReadFrequently:true})
  if(!ctx||!ink||!(document.caretPositionFromPoint||document.caretRangeFromPoint))return
@@ -19,7 +19,7 @@
  layer.width=layer.height=side*Math.min(2,devicePixelRatio||1)
  const scale=layer.width/side
  ctx.scale(scale,scale)
- let pending,active,frame=0,timer,past=0,trail=[]
+ let pending,active,frame=0,timer,past=0,trail=[],lastMove=0
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
  function reset(){
   clearTimeout(timer)
@@ -106,23 +106,30 @@
   const power=group.power
   if(!power)return
   const t=now*.0025
-  for(const p of points){
-   const dx=p.x-x,dy=p.y-y
-   const dist=Math.hypot(dx,dy)
-   const variance=.68+.26*Math.cos(p.seed)
-   const angle=Math.atan2(dy,dx)+Math.sin(p.seed+t)*.76
-   const force=power*radius*variance*Math.sqrt(Math.max(0,1-dist/(radius*1.45)))
-   const xx=p.x+Math.cos(angle)*force+Math.sin(p.seed+t)*power*2
-   const yy=p.y+Math.sin(angle)*force-power*(3+Math.cos(t+p.seed)*2)
-   ctx.globalAlpha=(live?1:power*.76)*(.87+.13*Math.sin(p.seed+t))
-   ctx.fillStyle=p.gold?accent:color
-   ctx.beginPath();ctx.arc(xx,yy,p.r,0,Math.PI*2);ctx.fill()
+  // Batch the grains by color instead of starting hundreds of separate paths.
+  ctx.globalAlpha=(live?1:power*.76)*.92
+  for(const gold of [false,true]){
+   ctx.fillStyle=gold?accent:color
+   ctx.beginPath()
+   for(const p of points){
+    if(p.gold!==gold)continue
+    const dx=p.x-x,dy=p.y-y
+    const dist=Math.hypot(dx,dy)
+    const variance=.68+.26*Math.cos(p.seed)
+    const angle=Math.atan2(dy,dx)+Math.sin(p.seed+t)*.76
+    const force=power*radius*variance*Math.sqrt(Math.max(0,1-dist/(radius*1.45)))
+    const xx=p.x+Math.cos(angle)*force+Math.sin(p.seed+t)*power*2
+    const yy=p.y+Math.sin(angle)*force-power*(3+Math.cos(t+p.seed)*2)
+    ctx.moveTo(xx+p.r,yy)
+    ctx.arc(xx,yy,p.r,0,Math.PI*2)
+   }
+   ctx.fill()
   }
  }
  function tick(now){
   frame=0
   if(quiet())return reset()
-  if(pending){const event=pending;pending=null;update(event)}
+  if(pending){lastMove=now;const event=pending;pending=null;update(event)}
   if(active&&(!active.node.isConnected||active.range.collapsed))release()
   const origin=active||trail.at(-1)
   if(!origin){if(layer.isConnected)reset();return}
@@ -135,12 +142,13 @@
   trail=trail.filter(group=>group.power>0)
   if(active)draw(active,now,true,dt)
   ctx.restore()
-  if(active||trail.length)frame=requestAnimationFrame(tick)
-  else reset()
+  if(trail.length||active&&now-lastMove<650)frame=requestAnimationFrame(tick)
+  else if(!active)reset()
  }
  function move(e){
   if(quiet()||!e.isPrimary||e.pointerType==='mouse'&&e.buttons||
      e.target.closest('input,textarea,select,[contenteditable],#editor,svg,canvas,[aria-hidden=true]'))return reset()
+  if(!e.target.firstChild||e.target.closest('.gate,.arch,.paper,#passage,.portal')&&!e.target.closest('.doorName,small')){if(active||pending||frame)reset();return}
   pending={x:e.clientX,y:e.clientY,target:e.target}
   if(!frame)frame=requestAnimationFrame(tick)
  }
@@ -150,7 +158,7 @@
   if(e.pointerType!=='mouse')move(e)
  },{passive:true})
  document.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='mouse')timer=setTimeout(release,340)
+  if(e.pointerType!=='mouse')timer=setTimeout(()=>{release();if(!frame&&trail.length)frame=requestAnimationFrame(tick)},340)
  })
  document.addEventListener('pointercancel',reset)
  document.addEventListener('pointerout',e=>{if(!e.relatedTarget&&e.pointerType==='mouse')reset()})
