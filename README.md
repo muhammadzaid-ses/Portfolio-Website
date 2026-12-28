@@ -6,6 +6,12 @@ Muhammad Zaid’s software engineering portfolio includes 11 illustrated project
 
 ![Gaming Hub arcade illustration](src/art/cover-gaming.webp)
 
+## Explore the portfolio
+
+Move over Zaid’s name or swipe across it to scatter the letters. Hover over the lower half of the portrait or tap the circular arrow to switch poses. Open **Explore** and choose a door for C++ and DSA, web apps or Python. Projects and door counts come from the published profile. The footer has a reduced-motion setting, and the previous Follow the Dot tour is available at `/story`.
+
+The homepage template is in `src/home-template.js`. The browser loads `home.js`, `doors.js` and `signature.js` with the shared demos and Digital Twin chat. Run the tests after updating editor integrations.
+
 ## Run locally
 
 Install Node.js 24. No external packages or API keys are required. From the project folder, run the following command.
@@ -66,7 +72,6 @@ The test suite uses a temporary in-memory database. The build assembles the site
 
 **Muhammad Zaid** — Software Engineering student at FAST-NUCES Islamabad and UI/UX designer. I build interactive C++ games, Python applications and responsive web experiences, with an emphasis on algorithms, clean interfaces and practical problem solving.
 
-- [Personal email](mailto:mzaidoofficial60@gmail.com)
 - [University email](mailto:i253088@isb.nu.edu.pk)
 - [LinkedIn](https://www.linkedin.com/in/muhammad-zaid-8396353a8)
 - [LeetCode](https://leetcode.com/u/MZaId1506/)

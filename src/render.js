@@ -41,8 +41,9 @@ function category(p){
 }
 const categories={dsa:'Data structures & algorithms',cpp:'C++ programming',web:'Web development',python:'Python'}
 function render(d,path,preview=false){
-const e=esc,home=path==='/',blog=d.posts.length,items=path.startsWith('/blog')?d.posts:d.projects
-const links='<a href="/">Home</a><a href="/projects">Projects</a><a href="/#about">About</a><a href="/#skills">Skills</a>'+(blog?'<a href="/blog">Blog</a>':'')+'<a href="/#contact">Contact</a>'
+if(path==='/')return [renderHome(d,preview),200]
+const e=esc,home=path==='/story',blog=d.posts.length,items=path.startsWith('/blog')?d.posts:d.projects
+const links='<a href="/">Home</a><a href="/#doors">Explore</a><a href="/projects">Projects</a><a href="/#about">About</a><a href="/#skills">Skills</a>'+(blog?'<a href="/blog">Blog</a>':'')+'<a href="/#contact">Contact</a>'
 const cv='<a class="button" href="/cv">'+icon('download')+' Download CV</a>'
 const profiles=[['GitHub',d.github],['LinkedIn',d.linkedin],['LeetCode',d.leetcode],['Email','mailto:'+d.email]]
 const social='<div class="social">'+profiles.filter(([,href])=>href).map(([label,href])=>`<a title="${label}" aria-label="${label}" href="${e(href)}" ${label==='Email'?'':'target="_blank" rel="noopener noreferrer"'}>${icon(label==='Email'?'mail':label.toLowerCase())}<span>${label}</span></a>`).join('')+'</div>'

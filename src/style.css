@@ -1,8 +1,8 @@
 @font-face{font-family:Inter;src:url(/art/inter-400.woff) format('woff');font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(/art/inter-700.woff) format('woff');font-weight:700;font-display:swap}
 *{box-sizing:border-box}
-html{--bg:#05050c;--card:#10101c;--fg:#faf9ff;--muted:#b7b7c9;--line:#272636;--accent:#c3a0ff;--hover:#a58aff1c;--btn:#bf9cff;--shade:#151423;scroll-behavior:smooth;scroll-padding-top:85px;color-scheme:dark}
-html[data-theme=light]{--bg:#f8f8ff;--card:white;--fg:#101021;--muted:#50516a;--line:#dddaec;--accent:#6640be;--shade:#eeeafb;color-scheme:light}
+html{--bg:#0c111a;--card:#1a2332;--fg:#faf7ee;--muted:#b9c2cf;--line:#303946;--accent:#f4c379;--hover:#f4bf701c;--btn:#ffd895;--shade:#111925;scroll-behavior:smooth;scroll-padding-top:85px;color-scheme:dark}
+html[data-theme=light]{--bg:#faf6ee;--card:#fffdf8;--fg:#151f32;--muted:#505969;--line:#dfd9d2;--accent:#935721;--shade:#efece6;color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}a:hover,nav a.active,#chat a,.detail>a:first-child{color:var(--accent)}
 button,input,textarea,select{font:inherit;color:inherit}button,a,select{cursor:pointer}

@@ -26,6 +26,8 @@ export default {async fetch(req,env){
   return new Response(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)),{headers:{'content-type':type,'cache-control':'private, max-age=2592000, immutable'}})
  }
  if(path==='/favicon.ico')return out('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#08071a" rx="12"/><path d="M4 46 12 19 19 34 32 19 24 46m12-27h20L34 46h22" fill="none" stroke="#c3a0ff" stroke-width="5" stroke-linejoin="round"/></svg>',200,'image/svg+xml')
+ if(path==='/home.css')return out(homeCss,200,'text/css')
+ if(path==='/home.js')return out(homeClient,200,'text/javascript')
  if(path==='/style.css')return out(css,200,'text/css')
  if(path==='/client.js')return out(client,200,'text/javascript')
  if(path==='/editor.js')return out(editor,200,'text/javascript')
@@ -82,7 +84,7 @@ export default {async fetch(req,env){
  return new Response(bytes,{headers:{'content-type':pdf?'application/pdf':'image/'+key.split('.').pop(),'cache-control':'no-store','x-content-type-options':'nosniff',...(pdf?{'content-disposition':'attachment; filename="Muhammad_Zaid_CV.pdf"'}:{})}})
  }
  if(path==='/robots.txt')return out('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /preview\nSitemap: '+u.origin+'/sitemap.xml')
- if(path==='/sitemap.xml')return out('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/projects','/ask',...d.projects.map(p=>'/projects/'+p.slug),...d.posts.map(p=>'/blog/'+p.slug)].map(p=>'<url><loc>'+esc(u.origin+p)+'</loc></url>').join('')+'</urlset>',200,'application/xml')
+ if(path==='/sitemap.xml')return out('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/story','/projects','/ask',...d.projects.map(p=>'/projects/'+p.slug),...d.posts.map(p=>'/blog/'+p.slug)].map(p=>'<url><loc>'+esc(u.origin+p)+'</loc></url>').join('')+'</urlset>',200,'application/xml')
  let page=preview?u.searchParams.get('page')||'/':path
  let [html,status]=render(d,page,preview)
  html=html.replace('<head>','<head><meta name="revision" content="twin-'+record.revision+'">');if(preview)html=html.replaceAll('href="/projects','href="/preview?page=/projects').replaceAll('href="/blog','href="/preview?page=/blog').replace('<main class="wrap">','<main class="wrap"><a class="button" href="/admin">Draft preview · Back to editor</a>')
